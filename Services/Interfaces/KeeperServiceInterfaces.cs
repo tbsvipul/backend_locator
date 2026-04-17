@@ -1,0 +1,29 @@
+using NaviDeals.AdminAPI.DTOs.Keepers;
+using NaviDeals.AdminAPI.DTOs.Common;
+
+namespace NaviDeals.AdminAPI.Services.Interfaces;
+
+public interface IKeeperProfileService
+{
+    Task<KeeperProfileDto> GetProfileAsync(Guid keeperId);
+    Task UpdateProfileAsync(Guid keeperId, object dto);
+    Task<Guid> RegisterShopAsync(Guid keeperId, RegisterShopDto dto);
+    Task<List<object>> GetMyShopsAsync(Guid keeperId);
+    Task SyncWithGoogleBusinessAsync(Guid shopId);
+}
+
+public interface IKeeperOfferService
+{
+    Task<List<KeeperOfferDetailDto>> GetMyOffersAsync(Guid keeperId);
+    Task<Guid> CreateOfferAsync(Guid keeperId, CreateOfferDto dto);
+    Task<KeeperOfferDetailDto> GetOfferDetailAsync(Guid offerId);
+    Task UpdateOfferAsync(Guid offerId, CreateOfferDto dto);
+    Task DeleteOfferAsync(Guid offerId);
+    Task BulkUploadOffersAsync(Guid keeperId, Stream csvStream);
+}
+
+public interface IKeeperDashboardService
+{
+    Task<KeeperDashboardDto> GetDashboardAsync(Guid keeperId);
+    Task<KeeperTrafficDto> GetTrafficAnalyticsAsync(Guid shopId);
+}

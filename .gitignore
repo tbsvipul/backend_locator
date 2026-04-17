@@ -1,0 +1,8 @@
+firebase-credentials.json
+logs/
+audit_build*/
+audit_build_before/
+bin/
+obj/
+build_out/
+build_verify/

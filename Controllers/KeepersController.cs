@@ -1,0 +1,93 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using NaviDeals.AdminAPI.DTOs.Common;
+using NaviDeals.AdminAPI.Services.Interfaces;
+using NaviDeals.AdminAPI.Filters;
+using NaviDeals.AdminAPI.Constants;
+
+namespace NaviDeals.AdminAPI.Controllers;
+
+[ApiController]
+[Route("api/v1/keepers")]
+[Authorize]
+public class KeepersController : ControllerBase
+{
+    private readonly IKeeperService _keeperService;
+    public KeepersController(IKeeperService keeperService) => _keeperService = keeperService;
+
+    [HttpGet("pending")]
+    [RequirePermission(Permissions.KeepersView)]
+    public async Task<IActionResult> GetPending([FromQuery] object query)
+        => Ok(await _keeperService.GetPendingKeepersAsync(query));
+
+    [HttpGet("pending/{keeperId:guid}")]
+    [RequirePermission(Permissions.KeepersView)]
+    public async Task<IActionResult> GetPendingDetail(Guid keeperId)
+        => Ok(ApiResponse<object>.Ok(await _keeperService.GetPendingKeeperDetailAsync(keeperId)));
+
+    [HttpPost("{keeperId:guid}/approve")]
+    [RequirePermission(Permissions.KeepersApprove)]
+    public async Task<IActionResult> Approve(Guid keeperId, [FromBody] object dto)
+    {
+        await _keeperService.ApproveKeeperAsync(keeperId, dto);
+        return Ok(ApiResponse<object?>.Ok(null, "Keeper approved successfully"));
+    }
+
+    [HttpPost("{keeperId:guid}/reject")]
+    [RequirePermission(Permissions.KeepersReject)]
+    public async Task<IActionResult> Reject(Guid keeperId, [FromBody] object dto)
+    {
+        await _keeperService.RejectKeeperAsync(keeperId, dto);
+        return Ok(ApiResponse<object?>.Ok(null, "Keeper rejected"));
+    }
+
+    [HttpPost("{keeperId:guid}/request-info")]
+    [RequirePermission(Permissions.KeepersView)]
+    public async Task<IActionResult> RequestInfo(Guid keeperId, [FromBody] object dto)
+    {
+        await _keeperService.RequestMoreInfoAsync(keeperId, dto);
+        return NoContent();
+    }
+
+    [HttpPost("{keeperId:guid}/hold")]
+    [RequirePermission(Permissions.KeepersApprove)]
+    public async Task<IActionResult> Hold(Guid keeperId, [FromBody] object dto)
+    {
+        await _keeperService.HoldApplicationAsync(keeperId, dto);
+        return NoContent();
+    }
+
+    [HttpPost("{keeperId:guid}/verify-document/{docId:guid}")]
+    [RequirePermission(Permissions.KeepersApprove)]
+    public async Task<IActionResult> VerifyDocument(Guid keeperId, Guid docId, [FromBody] object dto)
+    {
+        await _keeperService.VerifyDocumentAsync(keeperId, docId, dto);
+        return NoContent();
+    }
+
+    [HttpGet("verified")]
+    [RequirePermission(Permissions.KeepersView)]
+    public async Task<IActionResult> GetVerified([FromQuery] object query)
+        => Ok(await _keeperService.GetVerifiedKeepersAsync(query));
+
+    [HttpGet("{keeperId:guid}")]
+    [RequirePermission(Permissions.KeepersView)]
+    public async Task<IActionResult> GetDetail(Guid keeperId)
+        => Ok(ApiResponse<object>.Ok(await _keeperService.GetKeeperDetailAsync(keeperId)));
+
+    [HttpPost("{keeperId:guid}/suspend")]
+    [RequirePermission(Permissions.KeepersSuspend)]
+    public async Task<IActionResult> Suspend(Guid keeperId, [FromBody] object dto)
+    {
+        await _keeperService.SuspendKeeperAsync(keeperId, dto);
+        return NoContent();
+    }
+
+    [HttpPost("{keeperId:guid}/schedule-audit")]
+    [RequirePermission(Permissions.KeepersApprove)]
+    public async Task<IActionResult> ScheduleAudit(Guid keeperId, [FromBody] object dto)
+    {
+        await _keeperService.ScheduleAuditAsync(keeperId, dto);
+        return NoContent();
+    }
+}
