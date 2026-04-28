@@ -28,9 +28,9 @@ public class UserService : IUserService
         if (!string.IsNullOrEmpty(query.Search))
             q = q.Where(u => (u.Email != null && u.Email.Contains(query.Search)) || u.FirstName.Contains(query.Search) || u.LastName.Contains(query.Search));
         if (!string.IsNullOrEmpty(query.Status))
-            q = q.Where(u => u.IsActive == (query.Status == "active"));
+            q = q.Where(u => u.IsActive == query.Status.Equals("active", StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrEmpty(query.Role))
-            q = q.Where(u => u.Role == query.Role);
+            q = q.Where(u => u.Role.ToLower() == query.Role.ToLower());
         if (query.DateFrom.HasValue)
             q = q.Where(u => u.CreatedAt >= query.DateFrom.Value);
         if (query.DateTo.HasValue)
@@ -352,8 +352,14 @@ public class UserService : IUserService
         }
     }
 
+    private static readonly HashSet<string> AllowedRoles = new(StringComparer.OrdinalIgnoreCase)
+    { "customer", "keeper" };
+
     public async Task ConvertRoleAsync(Guid userId, ConvertRoleRequestDto dto)
     {
+        if (!AllowedRoles.Contains(dto.NewRole))
+            throw new ArgumentException($"Role '{dto.NewRole}' is not allowed.");
+
         var user = await _db.Users.FindAsync(userId)
             ?? throw new KeyNotFoundException($"User {userId} not found.");
 

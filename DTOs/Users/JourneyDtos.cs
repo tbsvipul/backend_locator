@@ -26,6 +26,15 @@ public class EndJourneyDto
     public List<string> ShopsEncountered { get; set; } = new(); // Just names or IDs for now
 }
 
+public class UpdateJourneyProgressDto
+{
+    public double CurrentLat { get; set; }
+    public double CurrentLng { get; set; }
+    public double Distance { get; set; }
+    public long Duration { get; set; }
+    public List<string> ShopsEncountered { get; set; } = new();
+}
+
 public class JourneyRecommendationResponse
 {
     public Guid ShopId { get; set; }

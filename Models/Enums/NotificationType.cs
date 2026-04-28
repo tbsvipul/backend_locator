@@ -9,5 +9,24 @@ public enum NotificationType
     SystemMessage,
     Chat,
     Review,
-    Promotion
+    Promotion,
+    PromoAnnouncement,
+    AccountUpdate,
+    JourneyUpdate
+}
+
+public enum NotificationPriority
+{
+    Low,
+    Normal,
+    High,
+    Critical
+}
+
+public enum NotificationStatus
+{
+    Draft,
+    Scheduled,
+    Sent,
+    Cancelled
 }

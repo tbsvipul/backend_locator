@@ -4,6 +4,7 @@ using NaviDeals.AdminAPI.DTOs.Public;
 using NaviDeals.AdminAPI.DTOs.Common;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using NaviDeals.AdminAPI.DTOs.Categories;
+using NaviDeals.AdminAPI.DTOs.Tags;
 using NaviDeals.AdminAPI.DTOs.Users;
 
 namespace NaviDeals.AdminAPI.Controllers;
@@ -16,15 +17,18 @@ public class PublicController : ControllerBase
     private readonly ICategoryService _categoryService;
     private readonly IPlacesService _placesService;
     private readonly IReviewService _reviewService;
+    private readonly ITagService _tagService;
 
     public PublicController(
         ICategoryService categoryService, 
         IPlacesService placesService, 
-        IReviewService reviewService)
+        IReviewService reviewService,
+        ITagService tagService)
     {
         _categoryService = categoryService;
         _placesService = placesService;
         _reviewService = reviewService;
+        _tagService = tagService;
     }
 
     /// <summary>GET /api/v1/categories — Get all categories (public).</summary>
@@ -33,6 +37,15 @@ public class PublicController : ControllerBase
     {
         var result = await _categoryService.GetCategoryTreeAsync();
         return Ok(ApiResponse<List<CategoryTreeDto>>.Ok(result));
+    }
+
+    /// <summary>GET /api/v1/public/tags — Get all active tags (public).</summary>
+    [HttpGet("public/tags")]
+    public async Task<IActionResult> GetPublicTags()
+    {
+        var allTags = await _tagService.GetTagsAsync(null);
+        var activeTags = allTags.Where(t => t.IsActive).ToList();
+        return Ok(ApiResponse<List<TagDetailDto>>.Ok(activeTags));
     }
 
     /// <summary>GET /api/v1/reviews — Get reviews.</summary>

@@ -13,6 +13,9 @@ using NaviDeals.AdminAPI.Middleware;
 using NaviDeals.AdminAPI.Services;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using NaviDeals.AdminAPI.Validators;
+using NaviDeals.AdminAPI.Models.Entities;
+using NaviDeals.AdminAPI.Constants;
+using NaviDeals.AdminAPI.Helpers;
 using Serilog;
 using System.Text;
 
@@ -78,7 +81,7 @@ var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<st
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Development", policy =>
-        policy.WithOrigins(corsOrigins)
+        policy.AllowAnyOrigin()
               .AllowAnyHeader()
               .AllowAnyMethod());
 
@@ -168,7 +171,9 @@ builder.Services.AddScoped<ISystemService, SystemService>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IShopService, ShopService>();
 builder.Services.AddScoped<ITagService, TagService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+
 
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 builder.Services.AddScoped<IRouteService, RouteService>();
@@ -180,7 +185,7 @@ builder.Services.AddScoped<IKeeperProfileService, KeeperProfileService>();
 builder.Services.AddScoped<IKeeperOfferService, KeeperOfferService>();
 builder.Services.AddScoped<IKeeperDashboardService, KeeperDashboardService>();
 
-builder.Services.AddSingleton<IFirestoreService, FirestoreService>();
+builder.Services.AddSingleton<IFirestoreService, NoOpFirestoreService>();
 
 var app = builder.Build();
 
@@ -190,10 +195,13 @@ using (var scope = app.Services.CreateScope())
     try
     {
         db.Database.Migrate();
+        // Seed data for testing
+        await DataSeeder.SeedAsync(db);
+        await JourneySeeder.SeedShopsWithTagsAsync(db);
     }
     catch (Exception ex)
     {
-        Log.Warning(ex, "Database migration skipped (DB may not be available yet)");
+        Log.Warning(ex, "Database migration/seeding skipped or failed");
     }
 }
 

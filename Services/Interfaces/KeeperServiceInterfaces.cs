@@ -6,7 +6,7 @@ namespace NaviDeals.AdminAPI.Services.Interfaces;
 public interface IKeeperProfileService
 {
     Task<KeeperProfileDto> GetProfileAsync(Guid keeperId);
-    Task UpdateProfileAsync(Guid keeperId, object dto);
+    Task UpdateProfileAsync(Guid keeperId, UpdateKeeperProfileDto dto);
     Task<Guid> RegisterShopAsync(Guid keeperId, RegisterShopDto dto);
     Task<List<object>> GetMyShopsAsync(Guid keeperId);
     Task SyncWithGoogleBusinessAsync(Guid shopId);
@@ -16,9 +16,9 @@ public interface IKeeperOfferService
 {
     Task<List<KeeperOfferDetailDto>> GetMyOffersAsync(Guid keeperId);
     Task<Guid> CreateOfferAsync(Guid keeperId, CreateOfferDto dto);
-    Task<KeeperOfferDetailDto> GetOfferDetailAsync(Guid offerId);
-    Task UpdateOfferAsync(Guid offerId, CreateOfferDto dto);
-    Task DeleteOfferAsync(Guid offerId);
+    Task<KeeperOfferDetailDto> GetOfferDetailAsync(Guid keeperId, Guid offerId);
+    Task UpdateOfferAsync(Guid keeperId, Guid offerId, CreateOfferDto dto);
+    Task DeleteOfferAsync(Guid keeperId, Guid offerId);
     Task BulkUploadOffersAsync(Guid keeperId, Stream csvStream);
 }
 

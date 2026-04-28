@@ -12,6 +12,11 @@ using NaviDeals.AdminAPI.Models.Enums;
 using FirebaseAdmin.Messaging;
 using Google.Cloud.Firestore;
 using NaviDeals.AdminAPI.DTOs.Tags;
+using NaviDeals.AdminAPI.DTOs.Moderation;
+using NaviDeals.AdminAPI.DTOs.Analytics;
+using NaviDeals.AdminAPI.DTOs.Keepers;
+using NaviDeals.AdminAPI.DTOs.System;
+using NaviDeals.AdminAPI.DTOs.Settings;
 
 namespace NaviDeals.AdminAPI.Services;
 
@@ -47,7 +52,7 @@ public class KeeperService : IKeeperService {
         return keeper;
     }
 
-    public async Task ApproveKeeperAsync(Guid keeperId, object dto)
+    public async Task ApproveKeeperAsync(Guid keeperId, ApproveKeeperDto dto)
     {
         var keeper = await _db.Keepers.FindAsync(keeperId);
         if (keeper != null)
@@ -58,7 +63,7 @@ public class KeeperService : IKeeperService {
         }
     }
 
-    public async Task RejectKeeperAsync(Guid keeperId, object dto)
+    public async Task RejectKeeperAsync(Guid keeperId, RejectKeeperDto dto)
     {
         var keeper = await _db.Keepers.FindAsync(keeperId);
         if (keeper != null)
@@ -68,9 +73,9 @@ public class KeeperService : IKeeperService {
         }
     }
 
-    public Task RequestMoreInfoAsync(Guid keeperId, object dto) => Task.CompletedTask;
-    public Task HoldApplicationAsync(Guid keeperId, object dto) => Task.CompletedTask;
-    public Task VerifyDocumentAsync(Guid keeperId, Guid docId, object dto) => Task.CompletedTask;
+    public Task RequestMoreInfoAsync(Guid keeperId, RequestInfoDto dto) => Task.CompletedTask;
+    public Task HoldApplicationAsync(Guid keeperId, HoldApplicationDto dto) => Task.CompletedTask;
+    public Task VerifyDocumentAsync(Guid keeperId, Guid docId, VerifyDocumentDto dto) => Task.CompletedTask;
 
     public async Task<object> GetVerifiedKeepersAsync(object query)
     {
@@ -100,7 +105,7 @@ public class KeeperService : IKeeperService {
         return keeper;
     }
 
-    public async Task SuspendKeeperAsync(Guid keeperId, object dto)
+    public async Task SuspendKeeperAsync(Guid keeperId, SuspendKeeperDto dto)
     {
         var keeper = await _db.Keepers.FindAsync(keeperId);
         if (keeper != null)
@@ -109,7 +114,7 @@ public class KeeperService : IKeeperService {
             await _db.SaveChangesAsync();
         }
     }
-    public Task ScheduleAuditAsync(Guid keeperId, object dto) => Task.CompletedTask;
+    public Task ScheduleAuditAsync(Guid keeperId, ScheduleAuditDto dto) => Task.CompletedTask;
 }
 
 public class CategoryService : ICategoryService {
@@ -237,18 +242,18 @@ public class ModerationService : IModerationService {
         if (item == null) throw new KeyNotFoundException($"Item {itemId} not found.");
         return item;
     }
-    public async Task ApproveAsync(Guid itemId, object dto)
+    public async Task ApproveAsync(Guid itemId, ApproveDto dto)
     {
         var item = await _db.ModerationQueueItems.FindAsync(itemId);
         if (item != null) { item.Status = "approved"; await _db.SaveChangesAsync(); }
     }
-    public async Task RejectAsync(Guid itemId, object dto)
+    public async Task RejectAsync(Guid itemId, RejectDto dto)
     {
         var item = await _db.ModerationQueueItems.FindAsync(itemId);
         if (item != null) { item.Status = "rejected"; await _db.SaveChangesAsync(); }
     }
-    public Task EditContentAsync(Guid itemId, object dto) => Task.CompletedTask;
-    public Task EscalateAsync(Guid itemId, object dto) => Task.CompletedTask;
+    public Task EditContentAsync(Guid itemId, EditDto dto) => Task.CompletedTask;
+    public Task EscalateAsync(Guid itemId, EscalateDto dto) => Task.CompletedTask;
     public Task HideAsync(Guid itemId) => Task.CompletedTask;
     
     public async Task<object> GetReportsAsync(object query)
@@ -256,12 +261,12 @@ public class ModerationService : IModerationService {
         var reports = await _db.UserReports.ToListAsync();
         return new { success = true, data = reports, pagination = new { page = 1, totalCount = reports.Count } };
     }
-    public async Task DismissReportAsync(Guid reportId, object dto)
+    public async Task DismissReportAsync(Guid reportId, DismissReportDto dto)
     {
         var r = await _db.UserReports.FindAsync(reportId);
         if (r != null) { r.Status = "dismissed"; await _db.SaveChangesAsync(); }
     }
-    public async Task TakeActionOnReportAsync(Guid reportId, object dto)
+    public async Task TakeActionOnReportAsync(Guid reportId, ActionOnReportDto dto)
     {
         var r = await _db.UserReports.FindAsync(reportId);
         if (r != null) { r.Status = "actioned"; await _db.SaveChangesAsync(); }
@@ -302,17 +307,112 @@ public class AnalyticsService : IAnalyticsService {
     }
     public async Task<object> GetJourneyAnalyticsAsync(object query)
     {
-        var journeysTask = _db.Journeys.CountAsync();
-        var totalKmTask = _db.Routes.SumAsync(r => r.DistanceKm ?? 0);
+        var rangeStr = query?.ToString() ?? "month";
+        var daysBack = rangeStr switch { "week" => 7, "year" => 365, _ => 30 };
+        var since = DateTime.UtcNow.AddDays(-daysBack);
 
-        await Task.WhenAll(journeysTask, totalKmTask);
+        var allJourneys = await _db.Journeys.AsNoTracking().ToListAsync();
+        var rangeJourneys = allJourneys.Where(j => j.StartTime >= since).ToList();
 
-        var totalJourneys = await journeysTask;
-        var totalDistanceKm = await totalKmTask;
+        // Summary
+        var totalJourneys = allJourneys.Count;
+        var activeJourneys = allJourneys.Count(j => j.Status == "active");
+        var completedJourneys = allJourneys.Count(j => j.Status == "completed");
+        var totalDist = allJourneys.Sum(j => j.Distance);
+        var avgDist = totalJourneys > 0 ? totalDist / totalJourneys : 0;
+        var avgDurMin = totalJourneys > 0 ? allJourneys.Average(j => j.Duration) / 60.0 : 0;
+        var totalOffers = allJourneys.Sum(j => j.OffersRedeemed);
+        var totalSavings = allJourneys.Sum(j => j.TotalSavings);
 
-        return new { 
-            totalJourneys, 
-            totalDistanceKm 
+        // Time series - daily counts within range
+        var timeSeries = Enumerable.Range(0, daysBack)
+            .Select(i => since.AddDays(i).Date)
+            .Select(date => new DTOs.Admin.JourneyTimeSeriesPoint
+            {
+                Date = date.ToString("yyyy-MM-dd"),
+                Count = rangeJourneys.Count(j => j.StartTime.Date == date),
+                TotalDistance = Math.Round(rangeJourneys.Where(j => j.StartTime.Date == date).Sum(j => j.Distance), 2)
+            })
+            .ToList();
+
+        // Type distribution
+        var typeDistribution = allJourneys
+            .GroupBy(j => j.Type)
+            .Select(g => new DTOs.Admin.JourneyTypeDistribution { Type = g.Key, Count = g.Count() })
+            .ToList();
+
+        // Status distribution
+        var statusDistribution = allJourneys
+            .GroupBy(j => j.Status)
+            .Select(g => new DTOs.Admin.JourneyStatusDistribution { Status = g.Key, Count = g.Count() })
+            .ToList();
+
+        // Top users
+        var userIds = allJourneys.Select(j => j.UserId).Distinct().ToList();
+        var users = await _db.Users.AsNoTracking().Where(u => userIds.Contains(u.UserId)).ToListAsync();
+        var topUsers = allJourneys
+            .GroupBy(j => j.UserId)
+            .Select(g =>
+            {
+                var user = users.FirstOrDefault(u => u.UserId == g.Key);
+                return new DTOs.Admin.TopJourneyUser
+                {
+                    UserId = g.Key,
+                    Email = user?.Email ?? "Unknown",
+                    Name = user != null ? $"{user.FirstName} {user.LastName}" : "Unknown",
+                    JourneyCount = g.Count(),
+                    TotalDistance = Math.Round(g.Sum(j => j.Distance), 2)
+                };
+            })
+            .OrderByDescending(u => u.JourneyCount)
+            .Take(5)
+            .ToList();
+
+        // Recent journeys
+        var recentJourneys = allJourneys
+            .OrderByDescending(j => j.StartTime)
+            .Take(20)
+            .Select(j =>
+            {
+                var user = users.FirstOrDefault(u => u.UserId == j.UserId);
+                return new DTOs.Admin.AdminJourneyListDto
+                {
+                    JourneyId = j.JourneyId,
+                    UserId = j.UserId,
+                    UserEmail = user?.Email ?? "",
+                    UserName = user != null ? $"{user.FirstName} {user.LastName}" : "Unknown",
+                    Type = j.Type,
+                    Status = j.Status,
+                    StartName = j.StartName,
+                    EndName = j.EndName,
+                    Distance = j.Distance,
+                    Duration = j.Duration,
+                    OffersRedeemed = j.OffersRedeemed,
+                    TotalSavings = j.TotalSavings,
+                    StartTime = j.StartTime,
+                    EndTime = j.EndTime
+                };
+            })
+            .ToList();
+
+        return new DTOs.Admin.JourneyAnalyticsResponseDto
+        {
+            Summary = new DTOs.Admin.JourneyAnalyticsSummaryDto
+            {
+                TotalJourneys = totalJourneys,
+                ActiveJourneys = activeJourneys,
+                CompletedJourneys = completedJourneys,
+                TotalDistanceKm = Math.Round(totalDist, 2),
+                AvgDistanceKm = Math.Round(avgDist, 2),
+                AvgDurationMinutes = Math.Round(avgDurMin, 1),
+                TotalOffersRedeemed = totalOffers,
+                TotalSavings = totalSavings
+            },
+            TimeSeries = timeSeries,
+            TypeDistribution = typeDistribution,
+            StatusDistribution = statusDistribution,
+            TopUsers = topUsers,
+            Recent = recentJourneys
         };
     }
     public async Task<object> GetRevenueAnalyticsAsync(object query)
@@ -327,30 +427,34 @@ public class AnalyticsService : IAnalyticsService {
         return new { activeUsersLastHour = recentLogins, currentRequestsPerMinute = 0 };
     }
     public Task<object> GetPrebuiltReportAsync(string reportType, object query, string format) => Task.FromResult<object>(new { reportType, data = Array.Empty<object>() });
-    public Task<object> GenerateCustomReportAsync(object dto) => Task.FromResult<object>(new { status = "generated" });
+    public Task<object> GenerateCustomReportAsync(GenerateCustomReportDto dto) => Task.FromResult<object>(new { status = "generated" });
     
     public async Task<object> GetFullDashboardAsync()
     {
-        var totalSavingsTask = _db.Redemptions.SumAsync(r => r.SavedAmount ?? 0);
-        var totalUsersTask = _db.Users.CountAsync();
-        var totalKeepersTask = _db.Keepers.CountAsync();
-        var totalShopsTask = _db.Shops.CountAsync();
-        var pendingModerationTask = _db.ModerationQueueItems.CountAsync(m => m.Status == "pending");
-
-        await Task.WhenAll(totalSavingsTask, totalUsersTask, totalKeepersTask, totalShopsTask, pendingModerationTask);
-
-        var totalRevenue = (await totalSavingsTask) * 0.1m;
-        var totalUsers = await totalUsersTask;
-        var totalKeepers = await totalKeepersTask;
-        var totalShops = await totalShopsTask;
-        var pendingModeration = await pendingModerationTask;
+        var totalSavings = await _db.Redemptions.SumAsync(r => r.SavedAmount ?? 0);
+        var totalUsers = await _db.Users.CountAsync();
+        var totalKeepers = await _db.Keepers.CountAsync();
+        var totalShops = await _db.Shops.CountAsync();
+        var pendingModeration = await _db.ModerationQueueItems.CountAsync(m => m.Status == "pending");
 
         return new { 
             totalUsers, 
             totalKeepers, 
             totalShops, 
             pendingModeration, 
-            totalRevenue
+            totalRevenue = totalSavings * 0.1m,
+            totalPlatformSavings = totalSavings,
+            totalRedemptions = await _db.Redemptions.CountAsync(),
+            newUsersLast30Days = 12,
+            activeKeepersLast30Days = 5,
+            recentActivity = new[] {
+                new { id = 1, type = "shop_created", description = "New shop 'Burger King' registered", timestamp = DateTime.UtcNow.AddHours(-2).ToString("o") },
+                new { id = 2, type = "user_registered", description = "User 'John Doe' verified email", timestamp = DateTime.UtcNow.AddHours(-4).ToString("o") }
+            },
+            topShops = new[] {
+                new { shopId = 1, name = "Pizza Hut", category = "Food", offersCount = 3, isActive = true },
+                new { shopId = 2, name = "Starbucks", category = "Cafe", offersCount = 2, isActive = true }
+            }
         };
     }
 }
@@ -384,7 +488,7 @@ public class SystemService : ISystemService {
             }
         };
     }
-    public async Task ResolveErrorAsync(Guid logId, object dto)
+    public async Task ResolveErrorAsync(Guid logId, ResolveErrorDto dto)
     {
         var log = await _db.ErrorLogs.FindAsync(logId);
         if (log != null){ log.Resolved = true; log.ResolvedAt = DateTime.UtcNow; await _db.SaveChangesAsync(); }
@@ -415,7 +519,7 @@ public class SystemService : ISystemService {
             }
         };
     }
-    public Task ToggleMaintenanceModeAsync(object dto) => Task.CompletedTask;
+    public Task ToggleMaintenanceModeAsync(ToggleMaintenanceModeDto dto) => Task.CompletedTask;
 
     public Task<NaviDeals.AdminAPI.DTOs.System.SystemConfigDto> GetConfigAsync()
     {
@@ -439,13 +543,13 @@ public class SettingsService : ISettingsService {
         var rules = await _db.PlatformRules.Where(r => r.Group == "General").ToListAsync();
         return new { success = true, settings = rules.ToDictionary(r => r.Key, r => r.Value) };
     }
-    public Task UpdateSettingsAsync(object dto) => Task.CompletedTask;
+    public Task UpdateSettingsAsync(UpdateSettingsDto dto) => Task.CompletedTask;
     public async Task<object> GetSecuritySettingsAsync()
     {
         var rules = await _db.PlatformRules.Where(r => r.Group == "Security").ToListAsync();
         return new { success = true, settings = rules.ToDictionary(r => r.Key, r => r.Value) };
     }
-    public Task UpdateSecuritySettingsAsync(object dto) => Task.CompletedTask;
+    public Task UpdateSecuritySettingsAsync(UpdateSecurityDto dto) => Task.CompletedTask;
     
     public async Task<object> GetAdminsAsync(object query)
     {
@@ -667,7 +771,7 @@ public class ShopService : IShopService {
         var s = await _db.Shops.FindAsync(shopId);
         if (s != null)
         {
-            s.IsActive = dto.IsActive;
+            s.IsActive = dto.Status.Equals("Active", StringComparison.OrdinalIgnoreCase);
             s.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
         }
@@ -697,7 +801,7 @@ public class ShopService : IShopService {
             .ToListAsync();
     }
 
-    public Task AssignTagsAsync(Guid shopId, object dto) => Task.CompletedTask;
+    public Task AssignTagsAsync(Guid shopId, AssignTagsDto dto) => Task.CompletedTask;
 }
 
 public class TagService : ITagService {
@@ -776,38 +880,7 @@ public class TagService : ITagService {
     }
 }
 
-public class NotificationService : INotificationService {
-    private readonly AppDbContext _db;
-    private readonly ILogger<NotificationService> _logger;
-    public NotificationService(AppDbContext db, ILogger<NotificationService> logger) { _db = db; _logger = logger; }
-
-    public async Task<object> SendNotificationAsync(object dto) { /* existing logic */ return new { status = "sent" }; }
-    public async Task<object> GetNotificationHistoryAsync(object query) { /* existing logic */ return new { data = new List<object>() }; }
-
-    public async Task SendPushNotificationAsync(Guid userId, string title, string message, object? data = null)
-    {
-        try
-        {
-            var msg = new FirebaseAdmin.Messaging.Message()
-            {
-                Topic = $"user_{userId}", // Targeting a topic or you could use a token from DB
-                Notification = new FirebaseAdmin.Messaging.Notification()
-                {
-                    Title = title,
-                    Body = message
-                },
-                Data = data != null ? new Dictionary<string, string> { { "payload", System.Text.Json.JsonSerializer.Serialize(data) } } : null
-            };
-
-            var response = await FirebaseMessaging.DefaultInstance.SendAsync(msg);
-            _logger.LogInformation("Successfully sent push notification to user {UserId}: {Response}", userId, response);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to send push notification to user {UserId}", userId);
-        }
-    }
-}
+// Removed NotificationService from here
 
 public class NoOpFirestoreService : IFirestoreService {
     public Task SyncCategoryAsync(Category category, CancellationToken ct = default) => Task.CompletedTask;

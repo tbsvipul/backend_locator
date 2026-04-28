@@ -5,6 +5,7 @@ using NaviDeals.AdminAPI.DTOs.Common;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using NaviDeals.AdminAPI.Filters;
 using NaviDeals.AdminAPI.Constants;
+using NaviDeals.AdminAPI.DTOs.Settings;
 
 namespace NaviDeals.AdminAPI.Controllers;
 
@@ -23,7 +24,7 @@ public class SettingsController : ControllerBase
 
     [HttpPut("settings")]
     [RequirePermission(Permissions.SettingsEdit)]
-    public async Task<IActionResult> UpdateSettings([FromBody] object dto)
+    public async Task<IActionResult> UpdateSettings([FromBody] UpdateSettingsDto dto)
     {
         await _settingsService.UpdateSettingsAsync(dto);
         return NoContent();
@@ -36,7 +37,7 @@ public class SettingsController : ControllerBase
 
     [HttpPut("settings/security")]
     [RequirePermission(Permissions.SettingsEdit)]
-    public async Task<IActionResult> UpdateSecurity([FromBody] object dto)
+    public async Task<IActionResult> UpdateSecurity([FromBody] UpdateSecurityDto dto)
     {
         await _settingsService.UpdateSecuritySettingsAsync(dto);
         return NoContent();

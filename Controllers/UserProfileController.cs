@@ -44,6 +44,13 @@ public class UserProfileController : ControllerBase
         if (file.Length > 5 * 1024 * 1024) // 5MB limit
             return BadRequest(ApiResponse<object>.Fail("VALIDATION_ERROR", "File size must be under 5MB."));
 
+        var allowedMimeTypes = new[] { "image/jpeg", "image/png", "image/webp" };
+        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+        if (!allowedMimeTypes.Contains(file.ContentType.ToLowerInvariant()) || !allowedExtensions.Contains(extension))
+            return BadRequest(ApiResponse<object>.Fail("VALIDATION_ERROR", "Invalid file type. Only JPG, PNG, and WEBP images are allowed."));
+
         var userId = User.GetUserId();
         using var stream = file.OpenReadStream();
         var url = await _profileService.UploadPhotoAsync(userId, stream, file.FileName);

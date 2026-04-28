@@ -24,6 +24,7 @@ public class AuthService : IAuthService
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
     private readonly IDistributedCache _cache;
+    private readonly IEmailService _emailService;
 
     public AuthService(
         AppDbContext db,
@@ -31,7 +32,8 @@ public class AuthService : IAuthService
         ILogger<AuthService> logger,
         IConfiguration configuration,
         IHostEnvironment environment,
-        IDistributedCache cache)
+        IDistributedCache cache,
+        IEmailService emailService)
     {
         _db = db;
         _jwtService = jwtService;
@@ -39,6 +41,7 @@ public class AuthService : IAuthService
         _configuration = configuration;
         _environment = environment;
         _cache = cache;
+        _emailService = emailService;
     }
 
     public async Task<LoginResponseDto> LoginAsync(LoginRequestDto dto)
@@ -197,6 +200,31 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task UpdateProfileAsync(ClaimsPrincipal user, UpdateAdminProfileDto dto)
+    {
+        var adminId = GetUserIdFromClaims(user);
+        var admin = await _db.AdminAccounts.FindAsync(adminId)
+            ?? throw new KeyNotFoundException("Admin not found.");
+
+        admin.FirstName = dto.FirstName ?? admin.FirstName;
+        admin.LastName = dto.LastName ?? admin.LastName;
+        
+        if (!string.IsNullOrWhiteSpace(dto.Email))
+        {
+            var normalizedEmail = AdminAccountHelper.NormalizeEmail(dto.Email);
+            if (admin.Email != normalizedEmail)
+            {
+                if (await _db.AdminAccounts.AnyAsync(a => a.Email == normalizedEmail))
+                    throw new InvalidOperationException("Email is already taken.");
+                admin.Email = normalizedEmail;
+            }
+        }
+
+        admin.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        _logger.LogInformation("Admin {AdminId} updated profile", adminId);
+    }
+
     public async Task<object> Setup2FAAsync(ClaimsPrincipal user)
     {
         var adminId = GetUserIdFromClaims(user);
@@ -326,6 +354,8 @@ public class AuthService : IAuthService
             {
                 AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
             });
+
+        await _emailService.SendOtpEmailAsync(normalizedEmail, otp);
     }
 
     public async Task<string?> ValidateOtpAsync(string email, string otp)

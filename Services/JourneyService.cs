@@ -19,6 +19,29 @@ public class JourneyService : IJourneyService
 
     public async Task<Guid> StartJourneyAsync(Guid userId, StartJourneyDto dto)
     {
+        // Ensure user exists (Admins acting as users might not be in the Users table)
+        if (!await _db.Users.AnyAsync(u => u.UserId == userId))
+        {
+            var admin = await _db.AdminAccounts.FindAsync(userId);
+            if (admin != null)
+            {
+                _db.Users.Add(new User
+                {
+                    UserId = userId,
+                    Email = admin.Email,
+                    FirstName = admin.FirstName,
+                    LastName = admin.LastName,
+                    IsActive = true,
+                    Role = "admin_shadow"
+                });
+                await _db.SaveChangesAsync();
+            }
+            else
+            {
+                throw new UnauthorizedAccessException("User context not found.");
+            }
+        }
+
         var journey = new Journey
         {
             UserId = userId,
@@ -77,7 +100,44 @@ public class JourneyService : IJourneyService
         return recommendations;
     }
 
-    public async Task EndJourneyAsync(Guid journeyId, EndJourneyDto dto)
+    public async Task<bool> UpdateJourneyProgressAsync(Guid journeyId, UpdateJourneyProgressDto dto)
+    {
+        var journey = await _db.Journeys.FindAsync(journeyId);
+        if (journey == null)
+        {
+            return false;
+        }
+        
+        if (journey.Status != "active") return true; 
+
+        journey.Distance = dto.Distance;
+        journey.Duration = dto.Duration;
+
+        // Append current position to path breadcrumb trail
+        var path = string.IsNullOrEmpty(journey.PathJson)
+            ? new List<double[]>()
+            : JsonSerializer.Deserialize<List<double[]>>(journey.PathJson) ?? new List<double[]>();
+        path.Add(new[] { dto.CurrentLat, dto.CurrentLng });
+        journey.PathJson = JsonSerializer.Serialize(path);
+
+        // Merge any newly encountered shops
+        if (dto.ShopsEncountered.Count > 0)
+        {
+            var existing = string.IsNullOrEmpty(journey.ShopsJson)
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(journey.ShopsJson) ?? new List<string>();
+            foreach (var shop in dto.ShopsEncountered)
+            {
+                if (!existing.Contains(shop)) existing.Add(shop);
+            }
+            journey.ShopsJson = JsonSerializer.Serialize(existing);
+        }
+
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> EndJourneyAsync(Guid journeyId, EndJourneyDto dto)
     {
         var journey = await _db.Journeys.FindAsync(journeyId);
         if (journey != null)
@@ -93,7 +153,9 @@ public class JourneyService : IJourneyService
 
             await _db.SaveChangesAsync();
             await _firestore.SyncJourneyAsync(journey);
+            return true;
         }
+        return false;
     }
 
     public async Task<List<JourneyHistoryDto>> GetUserJourneysAsync(Guid userId)

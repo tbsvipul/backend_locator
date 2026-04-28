@@ -33,7 +33,7 @@ public class KeeperProfileController : ControllerBase
 
     /// <summary>PUT /api/v1/keeper/profile — Update keeper profile.</summary>
     [HttpPut("profile")]
-    public async Task<IActionResult> UpdateProfile([FromBody] object dto)
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateKeeperProfileDto dto)
     {
         var keeperId = User.GetUserId();
         await _profileService.UpdateProfileAsync(keeperId, dto);
@@ -64,7 +64,9 @@ public class KeeperProfileController : ControllerBase
     [HttpGet("shop/{shopId:guid}")]
     public async Task<IActionResult> GetShop(Guid shopId)
     {
+        var keeperId = User.GetUserId();
         var result = await _shopService.GetShopAsync(shopId);
+        if (result.KeeperId != keeperId) return Forbid();
         return Ok(ApiResponse<ShopDetailDto>.Ok(result));
     }
 
@@ -72,6 +74,10 @@ public class KeeperProfileController : ControllerBase
     [HttpPut("shop/{shopId:guid}")]
     public async Task<IActionResult> UpdateShop(Guid shopId, [FromBody] UpdateShopRequestDto dto)
     {
+        var keeperId = User.GetUserId();
+        var existingShop = await _shopService.GetShopAsync(shopId);
+        if (existingShop.KeeperId != keeperId) return Forbid();
+
         await _shopService.UpdateShopAsync(shopId, dto);
         return Ok(ApiResponse<object?>.Ok(null, "Shop updated"));
     }
@@ -80,6 +86,10 @@ public class KeeperProfileController : ControllerBase
     [HttpPost("shop/{shopId:guid}/google-sync")]
     public async Task<IActionResult> GoogleSync(Guid shopId)
     {
+        var keeperId = User.GetUserId();
+        var existingShop = await _shopService.GetShopAsync(shopId);
+        if (existingShop.KeeperId != keeperId) return Forbid();
+
         await _profileService.SyncWithGoogleBusinessAsync(shopId);
         return Ok(ApiResponse<object?>.Ok(null, "Synced with Google Business Profile"));
     }

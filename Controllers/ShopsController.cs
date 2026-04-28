@@ -82,7 +82,7 @@ public class ShopsController : ControllerBase
     /// POST /api/v1/shops/{shopId}/tags
     [HttpPost("{shopId:guid}/tags")]
     [RequirePermission(Permissions.ShopsEdit)]
-    public async Task<IActionResult> AssignTags(Guid shopId, [FromBody] object dto)
+    public async Task<IActionResult> AssignTags(Guid shopId, [FromBody] AssignTagsDto dto)
     {
         await _shopService.AssignTagsAsync(shopId, dto);
         return NoContent();

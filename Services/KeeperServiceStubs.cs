@@ -19,7 +19,7 @@ public class KeeperProfileService : IKeeperProfileService
         return new KeeperProfileDto { KeeperId = keeper.KeeperId, BusinessName = keeper.BusinessName, Status = keeper.Status };
     }
 
-    public async Task UpdateProfileAsync(Guid keeperId, object dto)
+    public async Task UpdateProfileAsync(Guid keeperId, UpdateKeeperProfileDto dto)
     {
         var keeper = await _db.Keepers.FindAsync(keeperId);
         if (keeper != null)
@@ -109,10 +109,11 @@ public class KeeperOfferService : IKeeperOfferService
         return offerId;
     }
 
-    public async Task<KeeperOfferDetailDto> GetOfferDetailAsync(Guid offerId)
+    public async Task<KeeperOfferDetailDto> GetOfferDetailAsync(Guid keeperId, Guid offerId)
     {
         var o = await _db.Offers.FindAsync(offerId);
         if (o == null) return null;
+        if (o.KeeperId != keeperId) throw new UnauthorizedAccessException("Offer straight up doesn't belong to you.");
         return new KeeperOfferDetailDto 
         { 
             OfferId = o.OfferId, 
@@ -123,11 +124,12 @@ public class KeeperOfferService : IKeeperOfferService
         };
     }
 
-    public async Task UpdateOfferAsync(Guid offerId, CreateOfferDto dto)
+    public async Task UpdateOfferAsync(Guid keeperId, Guid offerId, CreateOfferDto dto)
     {
         var offer = await _db.Offers.FindAsync(offerId);
         if (offer != null)
         {
+            if (offer.KeeperId != keeperId) throw new UnauthorizedAccessException("Cannot update other keeper's offer.");
             offer.Title = dto.Title;
             offer.Description = dto.Description;
             offer.DiscountPercentage = dto.DiscountPercentage;
@@ -141,11 +143,12 @@ public class KeeperOfferService : IKeeperOfferService
         }
     }
 
-    public async Task DeleteOfferAsync(Guid offerId)
+    public async Task DeleteOfferAsync(Guid keeperId, Guid offerId)
     {
         var offer = await _db.Offers.FindAsync(offerId);
         if (offer != null)
         {
+            if (offer.KeeperId != keeperId) throw new UnauthorizedAccessException("Cannot delete other keeper's offer.");
             _db.Offers.Remove(offer);
             await _db.SaveChangesAsync();
             await _firestore.DeleteOfferAsync(offerId.ToString());

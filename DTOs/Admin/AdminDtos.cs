@@ -47,3 +47,9 @@ public class UpdateAdminRequestDto
     public bool IsActive { get; set; } = true;
     public List<string>? Permissions { get; set; }
 }
+public class UpdateAdminProfileDto
+{
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
+    public string? Email { get; set; }
+}

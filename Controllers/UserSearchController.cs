@@ -24,6 +24,7 @@ public class UserSearchController : ControllerBase
 
     /// <summary>GET /api/v1/user/search/places — Search and autocomplete for destinations.</summary>
     [HttpGet("search/places")]
+    [AllowAnonymous]
     public async Task<IActionResult> SearchPlaces([FromQuery] string? query)
     {
         if (string.IsNullOrWhiteSpace(query))

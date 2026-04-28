@@ -38,10 +38,21 @@ public class UserJourneysController : ControllerBase
         return Ok(ApiResponse<List<JourneyRecommendationResponse>>.Ok(recommendations));
     }
 
+    [HttpPost("{journeyId:guid}/progress")]
+    public async Task<IActionResult> UpdateProgress(Guid journeyId, [FromBody] UpdateJourneyProgressDto dto)
+    {
+        var success = await _journeyService.UpdateJourneyProgressAsync(journeyId, dto);
+        if (!success) return NotFound(ApiResponse<object?>.Fail("NOT_FOUND", "Journey not found or inactive"));
+        
+        return Ok(ApiResponse<object?>.Ok(null, "Progress updated"));
+    }
+
     [HttpPost("{journeyId:guid}/end")]
     public async Task<IActionResult> EndJourney(Guid journeyId, [FromBody] EndJourneyDto dto)
     {
-        await _journeyService.EndJourneyAsync(journeyId, dto);
+        var success = await _journeyService.EndJourneyAsync(journeyId, dto);
+        if (!success) return NotFound(ApiResponse<object?>.Fail("NOT_FOUND", "Journey not found"));
+
         return Ok(ApiResponse<object?>.Ok(null, "Journey completed successfully"));
     }
 }

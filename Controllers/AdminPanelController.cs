@@ -23,15 +23,11 @@ public class AdminPanelController : ControllerBase
         _ruleService = ruleService;
     }
 
+
     [HttpGet("dashboard")]
     [RequirePermission(Permissions.AnalyticsView)]
     public async Task<IActionResult> GetDashboard()
         => Ok(ApiResponse<AdminDashboardSummaryDto>.Ok(await _adminService.GetDashboardSummaryAsync()));
-
-    [HttpGet("journeys")]
-    [RequirePermission(Permissions.AnalyticsView)]
-    public async Task<IActionResult> GetJourneys([FromQuery] PaginationParams paging)
-        => Ok(ApiResponse<PagedResponse<JourneyHistoryDto>>.Ok(await _adminService.GetJourneysAsync(paging)));
 
     [HttpPost("push")]
     [RequirePermission(Permissions.AdminsManage)] // Or a new permission for Push

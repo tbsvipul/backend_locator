@@ -4,6 +4,7 @@ using NaviDeals.AdminAPI.DTOs.Common;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using NaviDeals.AdminAPI.Filters;
 using NaviDeals.AdminAPI.Constants;
+using NaviDeals.AdminAPI.DTOs.Keepers;
 
 namespace NaviDeals.AdminAPI.Controllers;
 
@@ -27,7 +28,7 @@ public class KeepersController : ControllerBase
 
     [HttpPost("{keeperId:guid}/approve")]
     [RequirePermission(Permissions.KeepersApprove)]
-    public async Task<IActionResult> Approve(Guid keeperId, [FromBody] object dto)
+    public async Task<IActionResult> Approve(Guid keeperId, [FromBody] ApproveKeeperDto dto)
     {
         await _keeperService.ApproveKeeperAsync(keeperId, dto);
         return Ok(ApiResponse<object?>.Ok(null, "Keeper approved successfully"));
@@ -35,7 +36,7 @@ public class KeepersController : ControllerBase
 
     [HttpPost("{keeperId:guid}/reject")]
     [RequirePermission(Permissions.KeepersReject)]
-    public async Task<IActionResult> Reject(Guid keeperId, [FromBody] object dto)
+    public async Task<IActionResult> Reject(Guid keeperId, [FromBody] RejectKeeperDto dto)
     {
         await _keeperService.RejectKeeperAsync(keeperId, dto);
         return Ok(ApiResponse<object?>.Ok(null, "Keeper rejected"));
@@ -43,7 +44,7 @@ public class KeepersController : ControllerBase
 
     [HttpPost("{keeperId:guid}/request-info")]
     [RequirePermission(Permissions.KeepersView)]
-    public async Task<IActionResult> RequestInfo(Guid keeperId, [FromBody] object dto)
+    public async Task<IActionResult> RequestInfo(Guid keeperId, [FromBody] RequestInfoDto dto)
     {
         await _keeperService.RequestMoreInfoAsync(keeperId, dto);
         return NoContent();
@@ -51,7 +52,7 @@ public class KeepersController : ControllerBase
 
     [HttpPost("{keeperId:guid}/hold")]
     [RequirePermission(Permissions.KeepersApprove)]
-    public async Task<IActionResult> Hold(Guid keeperId, [FromBody] object dto)
+    public async Task<IActionResult> Hold(Guid keeperId, [FromBody] HoldApplicationDto dto)
     {
         await _keeperService.HoldApplicationAsync(keeperId, dto);
         return NoContent();
@@ -59,7 +60,7 @@ public class KeepersController : ControllerBase
 
     [HttpPost("{keeperId:guid}/verify-document/{docId:guid}")]
     [RequirePermission(Permissions.KeepersApprove)]
-    public async Task<IActionResult> VerifyDocument(Guid keeperId, Guid docId, [FromBody] object dto)
+    public async Task<IActionResult> VerifyDocument(Guid keeperId, Guid docId, [FromBody] VerifyDocumentDto dto)
     {
         await _keeperService.VerifyDocumentAsync(keeperId, docId, dto);
         return NoContent();
@@ -77,7 +78,7 @@ public class KeepersController : ControllerBase
 
     [HttpPost("{keeperId:guid}/suspend")]
     [RequirePermission(Permissions.KeepersSuspend)]
-    public async Task<IActionResult> Suspend(Guid keeperId, [FromBody] object dto)
+    public async Task<IActionResult> Suspend(Guid keeperId, [FromBody] SuspendKeeperDto dto)
     {
         await _keeperService.SuspendKeeperAsync(keeperId, dto);
         return NoContent();
@@ -85,7 +86,7 @@ public class KeepersController : ControllerBase
 
     [HttpPost("{keeperId:guid}/schedule-audit")]
     [RequirePermission(Permissions.KeepersApprove)]
-    public async Task<IActionResult> ScheduleAudit(Guid keeperId, [FromBody] object dto)
+    public async Task<IActionResult> ScheduleAudit(Guid keeperId, [FromBody] ScheduleAuditDto dto)
     {
         await _keeperService.ScheduleAuditAsync(keeperId, dto);
         return NoContent();

@@ -21,7 +21,7 @@ public class AdminOffersController : ControllerBase
 
     [HttpGet]
     [RequirePermission(Permissions.OffersView)]
-    public async Task<IActionResult> GetAllOffers([FromQuery] string? search, [FromQuery] string? status)
+    public async Task<IActionResult> GetAllOffers([FromQuery] string? search, [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
         var q = _db.Offers
             .AsNoTracking()
@@ -38,18 +38,32 @@ public class AdminOffersController : ControllerBase
                 q = q.Where(o => o.Status == s);
         }
 
-        var offers = await q.ToListAsync();
-        return Ok(ApiResponse<object>.Ok(offers.Select(o => new {
-            id = o.OfferId,
-            title = o.Title,
-            keeperName = o.Keeper?.BusinessName ?? "Unknown",
-            shopName = o.Shop?.Name ?? "General",
-            status = o.Status.ToString(),
-            redemptions = o.CurrentRedemptions,
-            startDate = o.StartDate,
-            endDate = o.EndDate,
-            createdAt = o.CreatedAt
-        })));
+        var totalCount = await q.CountAsync();
+        var offers = await q
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return Ok(ApiResponse<object>.Ok(new {
+            data = offers.Select(o => new {
+                id = o.OfferId,
+                title = o.Title,
+                keeperName = o.Keeper?.BusinessName ?? "Unknown",
+                shopName = o.Shop?.Name ?? "General",
+                status = o.Status.ToString(),
+                redemptions = o.CurrentRedemptions,
+                startDate = o.StartDate,
+                endDate = o.EndDate,
+                createdAt = o.CreatedAt
+            }),
+            pagination = new { 
+                page, 
+                pageSize, 
+                totalCount, 
+                totalPages = (int)Math.Ceiling((double)totalCount / pageSize) 
+            }
+        }));
     }
 
     [HttpPut("{offerId:guid}/status")]
@@ -66,6 +80,17 @@ public class AdminOffersController : ControllerBase
             return NoContent();
         }
         return BadRequest("Invalid status");
+    }
+    [HttpDelete("{offerId:guid}")]
+    [RequirePermission(Permissions.OffersDelete)]
+    public async Task<IActionResult> DeleteOffer(Guid offerId)
+    {
+        var offer = await _db.Offers.FindAsync(offerId);
+        if (offer == null) return NotFound();
+
+        _db.Offers.Remove(offer);
+        await _db.SaveChangesAsync();
+        return NoContent();
     }
 }
 

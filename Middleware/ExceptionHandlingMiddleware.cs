@@ -30,7 +30,15 @@ public class ExceptionHandlingMiddleware
         catch (Exception ex)
         {
             var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
-            _logger.LogError(ex, "Unhandled exception (TraceId: {TraceId}): {Message}", traceId, ex.Message);
+            
+            if (ex is UnauthorizedAccessException || ex is KeyNotFoundException || ex is ArgumentException || ex is InvalidOperationException)
+            {
+                _logger.LogWarning("Business exception (TraceId: {TraceId}): {Message}", traceId, ex.Message);
+            }
+            else
+            {
+                _logger.LogError(ex, "Unhandled exception (TraceId: {TraceId}): {Message}", traceId, ex.Message);
+            }
 
             if (context.Response.HasStarted)
             {

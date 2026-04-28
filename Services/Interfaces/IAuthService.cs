@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using NaviDeals.AdminAPI.DTOs.Admin;
 using NaviDeals.AdminAPI.DTOs.Auth;
+using NaviDeals.AdminAPI.DTOs.Users;
 
 namespace NaviDeals.AdminAPI.Services.Interfaces;
 
@@ -23,4 +24,5 @@ public interface IAuthService
     Task<UserLoginResponseDto> RegisterUserAsync(UserRegisterRequestDto dto);
     Task<UserLoginResponseDto> RegisterKeeperAsync(KeeperRegisterRequestDto dto);
     Task<UserLoginResponseDto> UserLoginAsync(UserLoginRequestDto dto);
+    Task UpdateProfileAsync(ClaimsPrincipal user, UpdateAdminProfileDto dto);
 }

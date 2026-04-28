@@ -4,6 +4,7 @@ using NaviDeals.AdminAPI.DTOs.Common;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using NaviDeals.AdminAPI.Filters;
 using NaviDeals.AdminAPI.Constants;
+using NaviDeals.AdminAPI.DTOs.Moderation;
 
 namespace NaviDeals.AdminAPI.Controllers;
 
@@ -27,7 +28,7 @@ public class ModerationController : ControllerBase
 
     [HttpPost("{itemId:guid}/approve")]
     [RequirePermission(Permissions.ModerationApprove)]
-    public async Task<IActionResult> Approve(Guid itemId, [FromBody] object dto)
+    public async Task<IActionResult> Approve(Guid itemId, [FromBody] ApproveDto dto)
     {
         await _moderationService.ApproveAsync(itemId, dto);
         return NoContent();
@@ -35,7 +36,7 @@ public class ModerationController : ControllerBase
 
     [HttpPost("{itemId:guid}/reject")]
     [RequirePermission(Permissions.ModerationReject)]
-    public async Task<IActionResult> Reject(Guid itemId, [FromBody] object dto)
+    public async Task<IActionResult> Reject(Guid itemId, [FromBody] RejectDto dto)
     {
         await _moderationService.RejectAsync(itemId, dto);
         return NoContent();
@@ -43,7 +44,7 @@ public class ModerationController : ControllerBase
 
     [HttpPut("{itemId:guid}/edit")]
     [RequirePermission(Permissions.ModerationEdit)]
-    public async Task<IActionResult> Edit(Guid itemId, [FromBody] object dto)
+    public async Task<IActionResult> Edit(Guid itemId, [FromBody] EditDto dto)
     {
         await _moderationService.EditContentAsync(itemId, dto);
         return NoContent();
@@ -51,7 +52,7 @@ public class ModerationController : ControllerBase
 
     [HttpPost("{itemId:guid}/escalate")]
     [RequirePermission(Permissions.ModerationApprove)]
-    public async Task<IActionResult> Escalate(Guid itemId, [FromBody] object dto)
+    public async Task<IActionResult> Escalate(Guid itemId, [FromBody] EscalateDto dto)
     {
         await _moderationService.EscalateAsync(itemId, dto);
         return NoContent();
@@ -72,7 +73,7 @@ public class ModerationController : ControllerBase
 
     [HttpPost("reports/{reportId:guid}/dismiss")]
     [RequirePermission(Permissions.ModerationApprove)]
-    public async Task<IActionResult> DismissReport(Guid reportId, [FromBody] object dto)
+    public async Task<IActionResult> DismissReport(Guid reportId, [FromBody] DismissReportDto dto)
     {
         await _moderationService.DismissReportAsync(reportId, dto);
         return NoContent();
@@ -80,7 +81,7 @@ public class ModerationController : ControllerBase
 
     [HttpPost("reports/{reportId:guid}/action")]
     [RequirePermission(Permissions.ModerationApprove)]
-    public async Task<IActionResult> ActionOnReport(Guid reportId, [FromBody] object dto)
+    public async Task<IActionResult> ActionOnReport(Guid reportId, [FromBody] ActionOnReportDto dto)
     {
         await _moderationService.TakeActionOnReportAsync(reportId, dto);
         return NoContent();

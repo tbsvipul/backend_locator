@@ -4,25 +4,27 @@ using NaviDeals.AdminAPI.Models.Entities;
 using NaviDeals.AdminAPI.DTOs.Common;
 using NaviDeals.AdminAPI.DTOs.Shops;
 using NaviDeals.AdminAPI.DTOs.Tags;
+using NaviDeals.AdminAPI.DTOs.System;
+using NaviDeals.AdminAPI.DTOs.Settings;
 
 namespace NaviDeals.AdminAPI.Services.Interfaces;
 
 public interface ISystemService {
     Task<object> GetHealthAsync();
     Task<PagedResponse<ErrorLog>> GetErrorLogsAsync(PaginationParams paging);
-    Task ResolveErrorAsync(Guid logId, object dto);
+    Task ResolveErrorAsync(Guid logId, ResolveErrorDto dto);
     Task<object> GetApiPerformanceAsync(object query);
     Task<object> GetAlertsAsync();
     Task<PagedResponse<AuditLog>> GetAuditLogsAsync(PaginationParams paging);
-    Task ToggleMaintenanceModeAsync(object dto);
+    Task ToggleMaintenanceModeAsync(ToggleMaintenanceModeDto dto);
     Task<NaviDeals.AdminAPI.DTOs.System.SystemConfigDto> GetConfigAsync();
 }
 
 public interface ISettingsService {
     Task<object> GetSettingsAsync();
-    Task UpdateSettingsAsync(object dto);
+    Task UpdateSettingsAsync(UpdateSettingsDto dto);
     Task<object> GetSecuritySettingsAsync();
-    Task UpdateSecuritySettingsAsync(object dto);
+    Task UpdateSecuritySettingsAsync(UpdateSecurityDto dto);
     Task<object> GetAdminsAsync(object query);
     Task<object> CreateAdminAsync(CreateAdminRequestDto dto);
     Task<object> GetAdminAsync(Guid adminId);
@@ -52,7 +54,7 @@ public interface IShopService {
     Task UpdateShopStatusAsync(Guid shopId, UpdateShopStatusDto dto);
     Task VerifyShopAsync(Guid shopId);
     Task<List<ShopSummaryDto>> GetShopsByKeeperAsync(Guid keeperId);
-    Task AssignTagsAsync(Guid shopId, object dto);
+    Task AssignTagsAsync(Guid shopId, AssignTagsDto dto);
 }
 
 public interface ITagService {
@@ -64,6 +66,11 @@ public interface ITagService {
 }
 
 public interface INotificationService {
-    Task<object> SendNotificationAsync(object dto);
-    Task<object> GetNotificationHistoryAsync(object query);
+    Task<PagedResponse<NotificationSummaryDto>> GetNotificationsAsync(PaginationParams paging, string? status = null);
+    Task<NotificationDetailDto> GetNotificationByIdAsync(Guid notificationId);
+    Task<NotificationDetailDto> CreateNotificationAsync(CreateNotificationDto dto, Guid adminId);
+    Task UpdateNotificationAsync(Guid notificationId, UpdateNotificationDto dto);
+    Task DeleteNotificationAsync(Guid notificationId);
+    Task SendNotificationAsync(Guid notificationId);
+    Task<NotificationStatsDto> GetNotificationStatsAsync();
 }

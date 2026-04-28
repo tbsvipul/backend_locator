@@ -91,13 +91,93 @@ public class ExtraServiceStub : IReviewService, ILoyaltyService, IAdminPanelServ
 
     public async Task<AdminDashboardSummaryDto> GetDashboardSummaryAsync()
     {
-        return new AdminDashboardSummaryDto 
-        { 
-            TotalUsers = await _db.Users.CountAsync(),
-            PendingKeepers = await _db.Keepers.CountAsync(k => k.Status == KeeperStatus.PendingApproval),
-            PendingShops = await _db.Shops.CountAsync(s => !s.IsVerified),
-            PendingOffers = await _db.Offers.CountAsync(o => o.Status == OfferStatus.Pending),
-            TotalPlatformSavings = await _db.Redemptions.SumAsync(r => r.SavedAmount ?? 0)
+        var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
+
+        // Core counts
+        var totalUsers = await _db.Users.CountAsync();
+        var activeUsers = await _db.Users.CountAsync(u => u.IsActive);
+        var totalKeepers = await _db.Keepers.CountAsync();
+        var totalShops = await _db.Shops.CountAsync();
+        var activeShops = await _db.Shops.CountAsync(s => s.IsActive);
+        var totalOffers = await _db.Offers.CountAsync();
+        var activeOffers = await _db.Offers.CountAsync(o => o.IsActive);
+        var totalJourneys = await _db.Journeys.CountAsync();
+        var totalCategories = await _db.Categories.CountAsync();
+
+        // Pending items
+        var pendingKeepers = await _db.Keepers.CountAsync(k => k.Status == KeeperStatus.PendingApproval);
+        var pendingShops = await _db.Shops.CountAsync(s => !s.IsVerified);
+        var pendingOffers = await _db.Offers.CountAsync(o => o.Status == OfferStatus.Pending);
+        var pendingModeration = await _db.ModerationQueueItems.CountAsync(m => m.Status == "pending");
+
+        // Revenue
+        var totalSavings = await _db.Redemptions.SumAsync(r => r.SavedAmount ?? 0);
+        var totalRedemptions = await _db.Redemptions.CountAsync();
+
+        // Growth (last 30 days)
+        var newUsersLast30 = await _db.Users.CountAsync(u => u.CreatedAt >= thirtyDaysAgo);
+        var newShopsLast30 = await _db.Shops.CountAsync(s => s.CreatedAt >= thirtyDaysAgo);
+        var newOffersLast30 = await _db.Offers.CountAsync(o => o.CreatedAt >= thirtyDaysAgo);
+        var journeysLast30 = await _db.Journeys.CountAsync(j => j.StartTime >= thirtyDaysAgo);
+
+        // Recent activity feed (last 10 events from multiple sources)
+        var recentActivity = new List<RecentActivityDto>();
+
+        var recentUsers = await _db.Users.OrderByDescending(u => u.CreatedAt).Take(3)
+            .Select(u => new RecentActivityDto { Type = "user_registered", Description = $"{u.FirstName} {u.LastName} registered", Timestamp = u.CreatedAt }).ToListAsync();
+        recentActivity.AddRange(recentUsers);
+
+        var recentShops = await _db.Shops.Include(s => s.Keeper).OrderByDescending(s => s.CreatedAt).Take(3)
+            .Select(s => new RecentActivityDto { Type = "shop_created", Description = $"Shop \"{s.Name}\" was created", Timestamp = s.CreatedAt }).ToListAsync();
+        recentActivity.AddRange(recentShops);
+
+        var recentKeepers = await _db.Keepers.Include(k => k.User).Where(k => k.Status == KeeperStatus.PendingApproval).OrderByDescending(k => k.CreatedAt).Take(2)
+            .Select(k => new RecentActivityDto { Type = "keeper_applied", Description = $"New keeper application: {k.BusinessName}", Timestamp = k.CreatedAt }).ToListAsync();
+        recentActivity.AddRange(recentKeepers);
+
+        var recentJourneys = await _db.Journeys.Include(j => j.User).Where(j => j.EndTime != null).OrderByDescending(j => j.EndTime).Take(2)
+            .Select(j => new RecentActivityDto { Type = "journey_completed", Description = $"Journey completed by {(j.User != null ? j.User.FirstName : "User")}", Timestamp = j.EndTime ?? j.StartTime }).ToListAsync();
+        recentActivity.AddRange(recentJourneys);
+
+        recentActivity = recentActivity.OrderByDescending(a => a.Timestamp).Take(10).ToList();
+
+        // Top shops by offer count
+        var topShops = await _db.Shops.Include(s => s.Category).Include(s => s.Offers)
+            .OrderByDescending(s => s.Offers.Count)
+            .Take(5)
+            .Select(s => new TopShopDto
+            {
+                ShopId = s.ShopId,
+                Name = s.Name,
+                Category = s.Category != null ? s.Category.Name : "Uncategorized",
+                OffersCount = s.Offers.Count,
+                RedemptionsCount = 0,
+                IsActive = s.IsActive
+            }).ToListAsync();
+
+        return new AdminDashboardSummaryDto
+        {
+            TotalUsers = totalUsers,
+            ActiveUsers = activeUsers,
+            TotalKeepers = totalKeepers,
+            TotalShops = totalShops,
+            ActiveShops = activeShops,
+            TotalOffers = totalOffers,
+            ActiveOffers = activeOffers,
+            TotalJourneys = totalJourneys,
+            TotalCategories = totalCategories,
+            PendingKeepers = pendingKeepers,
+            PendingShops = pendingShops,
+            PendingOffers = pendingOffers,
+            PendingModeration = pendingModeration,
+            TotalPlatformSavings = totalSavings,
+            TotalRedemptions = totalRedemptions,
+            NewUsersLast30Days = newUsersLast30,
+            NewShopsLast30Days = newShopsLast30,
+            NewOffersLast30Days = newOffersLast30,
+            JourneysLast30Days = journeysLast30,
+            RecentActivity = recentActivity,
+            TopShops = topShops
         };
     }
     public async Task<PagedResponse<JourneyHistoryDto>> GetJourneysAsync(PaginationParams paging)

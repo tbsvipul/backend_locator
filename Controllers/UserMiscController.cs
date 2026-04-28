@@ -23,19 +23,16 @@ public class UserMiscController : ControllerBase
 
     /// <summary>POST /api/v1/user/chat/{keeperId} — Start chat with keeper.</summary>
     [HttpPost("chat/{keeperId:guid}")]
-    public Task<IActionResult> StartChat(Guid keeperId)
+    public IActionResult StartChat(Guid keeperId)
     {
-        var userId = User.GetUserId();
-        // TODO: Wire to IChatService when implemented
-        var result = new StartChatResponseDto { ChatId = Guid.NewGuid(), Status = "connected" };
-        return Task.FromResult<IActionResult>(Ok(ApiResponse<StartChatResponseDto>.Ok(result)));
+        return StatusCode(501, ApiResponse<object>.Fail("NOT_IMPLEMENTED", "Chat functionality is not yet implemented."));
     }
 
     /// <summary>GET /api/v1/user/notifications — Get notifications.</summary>
     [HttpGet("notifications")]
     public async Task<IActionResult> GetNotifications()
     {
-        var result = await _notificationService.GetNotificationHistoryAsync(new object());
+        var result = await _notificationService.GetNotificationsAsync(new PaginationParams { PageNumber = 1, PageSize = 50 });
         return Ok(ApiResponse<object>.Ok(result));
     }
 

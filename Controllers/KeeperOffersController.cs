@@ -43,7 +43,8 @@ public class KeeperOffersController : ControllerBase
     [HttpGet("offer/{offerId:guid}")]
     public async Task<IActionResult> GetOffer(Guid offerId)
     {
-        var offer = await _offerService.GetOfferDetailAsync(offerId);
+        var keeperId = User.GetUserId();
+        var offer = await _offerService.GetOfferDetailAsync(keeperId, offerId);
         if (offer == null)
             return NotFound(ApiResponse<object>.Fail("NOT_FOUND", $"Offer {offerId} not found."));
         return Ok(ApiResponse<KeeperOfferDetailDto>.Ok(offer));
@@ -53,7 +54,8 @@ public class KeeperOffersController : ControllerBase
     [HttpPut("offer/{offerId:guid}")]
     public async Task<IActionResult> UpdateOffer(Guid offerId, [FromBody] CreateOfferDto dto)
     {
-        await _offerService.UpdateOfferAsync(offerId, dto);
+        var keeperId = User.GetUserId();
+        await _offerService.UpdateOfferAsync(keeperId, offerId, dto);
         return Ok(ApiResponse<object?>.Ok(null, "Offer updated"));
     }
 
@@ -61,7 +63,8 @@ public class KeeperOffersController : ControllerBase
     [HttpDelete("offer/{offerId:guid}")]
     public async Task<IActionResult> DeleteOffer(Guid offerId)
     {
-        await _offerService.DeleteOfferAsync(offerId);
+        var keeperId = User.GetUserId();
+        await _offerService.DeleteOfferAsync(keeperId, offerId);
         return Ok(ApiResponse<object?>.Ok(null, "Offer deleted"));
     }
 
@@ -71,6 +74,12 @@ public class KeeperOffersController : ControllerBase
     {
         if (file == null || file.Length == 0)
             return BadRequest(ApiResponse<object>.Fail("VALIDATION_ERROR", "CSV file is required."));
+
+        var allowedMimeTypes = new[] { "text/csv", "application/csv", "application/vnd.ms-excel" };
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+        if (!allowedMimeTypes.Contains(file.ContentType.ToLowerInvariant()) || extension != ".csv")
+            return BadRequest(ApiResponse<object>.Fail("VALIDATION_ERROR", "Invalid file type. Only CSV files are allowed."));
 
         var keeperId = User.GetUserId();
         using var stream = file.OpenReadStream();

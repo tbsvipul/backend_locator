@@ -15,9 +15,7 @@ public class HealthController : ControllerBase
         return Ok(ApiResponse<object>.Ok(new 
         { 
             status = "Online", 
-            timestamp = DateTime.UtcNow,
-            serverIp = Request.Host.Host,
-            port = Request.Host.Port
+            timestamp = DateTime.UtcNow
         }, "Backend is reachable"));
     }
 }

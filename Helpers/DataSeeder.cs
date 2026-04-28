@@ -54,5 +54,18 @@ public static class DataSeeder
             new Tag { Name = "Medicine", Type = "health", IsActive = true, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow }
         );
         await db.SaveChangesAsync();
+        // 5. Platform Rules (Settings)
+        if (!await db.PlatformRules.AnyAsync())
+        {
+            db.PlatformRules.AddRange(
+                new PlatformRule { Key = "siteName", Value = "NaviDeals Admin", Group = "General" },
+                new PlatformRule { Key = "supportEmail", Value = "support@navideals.com", Group = "General" },
+                new PlatformRule { Key = "maintenanceMode", Value = "false", Group = "General" },
+                new PlatformRule { Key = "mfaRequired", Value = "true", Group = "Security" },
+                new PlatformRule { Key = "passwordExpiryDays", Value = "90", Group = "Security" },
+                new PlatformRule { Key = "sessionTimeoutMinutes", Value = "30", Group = "Security" }
+            );
+            await db.SaveChangesAsync();
+        }
     }
 }

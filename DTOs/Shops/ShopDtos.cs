@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using NaviDeals.AdminAPI.DTOs.Users;
 
 namespace NaviDeals.AdminAPI.DTOs.Shops;
 
@@ -64,7 +65,7 @@ public class UpdateShopRequestDto
 
 public class UpdateShopStatusDto
 {
-    public bool IsActive { get; set; }
+    public string Status { get; set; } = "Active"; // Active | Inactive | Flagged
 }
 
 public class ShopDetailDto
@@ -85,4 +86,5 @@ public class ShopDetailDto
     public bool IsVerified { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
+    public List<OfferSummaryDto> Offers { get; set; } = new();
 }

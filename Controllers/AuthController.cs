@@ -61,16 +61,6 @@ public class AuthController : ControllerBase
         return Ok(ApiResponse<object?>.Ok(null, "OTP sent successfully"));
     }
 
-    [HttpPost("validate-otp")]
-    [AllowAnonymous]
-    public async Task<IActionResult> ValidateOtp([FromBody] VerifyOtpRequestDto dto)
-    {
-        var resetToken = await _authService.ValidateOtpAsync(dto.Email, dto.Otp);
-        return resetToken is not null
-            ? Ok(ApiResponse<OtpValidationResponseDto>.Ok(new OtpValidationResponseDto { ResetToken = resetToken }, "OTP validated"))
-            : BadRequest(ApiResponse<object>.Fail("AUTH001", "Invalid or expired OTP"));
-    }
-
     [HttpPost("google")]
     [AllowAnonymous]
     public async Task<IActionResult> GoogleLogin([FromBody] ExternalLoginRequestDto dto)
@@ -129,4 +119,12 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> GetMe()
         => Ok(ApiResponse<AdminProfileDto>.Ok(await _authService.GetCurrentUserAsync(User)));
+
+    [HttpPut("profile")]
+    [Authorize]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateAdminProfileDto dto)
+    {
+        await _authService.UpdateProfileAsync(User, dto);
+        return Ok(ApiResponse<object?>.Ok(null, "Profile updated successfully"));
+    }
 }

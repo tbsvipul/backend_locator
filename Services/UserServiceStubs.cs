@@ -153,10 +153,11 @@ public class RouteService : IRouteService
             .ThenInclude(s => s.Category)
             .Include(o => o.Category)
             .Where(o => o.IsActive)
-            .Take(10)
+            .Take(100)
             .Select(o => new OfferSummaryDto
             {
                 OfferId = o.OfferId,
+                ShopId = o.ShopId,
                 Title = o.Title,
                 Description = o.Description,
                 ShopName = o.Shop.Name,
@@ -210,11 +211,15 @@ public class UserOfferService : IOfferService
             .Include(o => o.Shop)
             .ThenInclude(s => s.Category)
             .Include(o => o.Category)
-            .Where(o => o.IsActive)
-            .Take(20)
+            .Where(o => o.IsActive && 
+                   o.Shop.Latitude >= lat - 0.2 && o.Shop.Latitude <= lat + 0.2 &&
+                   o.Shop.Longitude >= lng - 0.2 && o.Shop.Longitude <= lng + 0.2)
+            .OrderBy(o => (o.Shop.Latitude - lat) * (o.Shop.Latitude - lat) + (o.Shop.Longitude - lng) * (o.Shop.Longitude - lng))
+            .Take(50)
             .Select(o => new OfferSummaryDto
             {
                 OfferId = o.OfferId,
+                ShopId = o.ShopId,
                 Title = o.Title,
                 Description = o.Description,
                 ShopName = o.Shop.Name,

@@ -41,6 +41,7 @@ public class NearbyShopDto
 public class OfferSummaryDto
 {
     public Guid OfferId { get; set; }
+    public Guid ShopId { get; set; }
     public string Title { get; set; } = string.Empty;
     public string ShopName { get; set; } = string.Empty;
     public string? Description { get; set; }

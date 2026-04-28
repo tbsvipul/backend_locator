@@ -4,6 +4,7 @@ using NaviDeals.AdminAPI.DTOs.Common;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using NaviDeals.AdminAPI.Filters;
 using NaviDeals.AdminAPI.Constants;
+using NaviDeals.AdminAPI.DTOs.System;
 
 namespace NaviDeals.AdminAPI.Controllers;
 
@@ -32,7 +33,7 @@ public class SystemController : ControllerBase
 
     [HttpPut("system/errors/{logId:guid}/resolve")]
     [RequirePermission(Permissions.SettingsEdit)]
-    public async Task<IActionResult> ResolveError(Guid logId, [FromBody] object dto)
+    public async Task<IActionResult> ResolveError(Guid logId, [FromBody] ResolveErrorDto dto)
     {
         await _systemService.ResolveErrorAsync(logId, dto);
         return NoContent();
@@ -50,7 +51,7 @@ public class SystemController : ControllerBase
 
     [HttpPost("system/maintenance-mode")]
     [RequirePermission(Permissions.SettingsEdit)]
-    public async Task<IActionResult> ToggleMaintenanceMode([FromBody] object dto)
+    public async Task<IActionResult> ToggleMaintenanceMode([FromBody] ToggleMaintenanceModeDto dto)
     {
         await _systemService.ToggleMaintenanceModeAsync(dto);
         return Ok(ApiResponse<object?>.Ok(null, "Maintenance mode updated"));
