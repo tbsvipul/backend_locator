@@ -31,7 +31,7 @@ public class ExceptionHandlingMiddleware
         {
             var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
             
-            if (ex is UnauthorizedAccessException || ex is KeyNotFoundException || ex is ArgumentException || ex is InvalidOperationException)
+            if (ex is UnauthorizedAccessException || ex is KeyNotFoundException || ex is ArgumentException || ex is InvalidOperationException || ex is NotSupportedException)
             {
                 _logger.LogWarning("Business exception (TraceId: {TraceId}): {Message}", traceId, ex.Message);
             }
@@ -65,6 +65,7 @@ public class ExceptionHandlingMiddleware
             UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "Unauthorized Access", exception.Message),
             InvalidOperationException => (HttpStatusCode.UnprocessableEntity, "Business Rule Violation", exception.Message),
             ArgumentException => (HttpStatusCode.BadRequest, "Validation Error", exception.Message),
+            NotSupportedException => (HttpStatusCode.NotImplemented, "Feature Not Available", exception.Message),
             _ => (
                 HttpStatusCode.InternalServerError,
                 "Internal Server Error",

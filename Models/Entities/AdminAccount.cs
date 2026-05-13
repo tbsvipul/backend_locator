@@ -1,3 +1,5 @@
+using NaviDeals.AdminAPI.Constants;
+
 namespace NaviDeals.AdminAPI.Models.Entities;
 
 public class AdminAccount
@@ -7,7 +9,7 @@ public class AdminAccount
     public string PasswordHash { get; set; } = string.Empty;
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
-    public string Role { get; set; } = "moderator"; // super_admin | admin | moderator | analyst
+    public string Role { get; set; } = Roles.Admin; // super_admin | admin
     public List<string> Permissions { get; set; } = new();
     public bool IsActive { get; set; } = true;
     public bool Is2FAEnabled { get; set; } = false;
@@ -16,4 +18,6 @@ public class AdminAccount
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAt { get; set; }
     public string? LastLoginIp { get; set; }
+    public int FailedLoginAttempts { get; set; }
+    public DateTime? LockoutEnd { get; set; }
 }

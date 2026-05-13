@@ -57,7 +57,6 @@ public class CategoryTreeDto
     public int DisplayOrder { get; set; }
     public bool IsActive { get; set; }
     public int BusinessCount { get; set; }
-    public int UserInterestCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public List<CategoryTreeDto> Children { get; set; } = new();

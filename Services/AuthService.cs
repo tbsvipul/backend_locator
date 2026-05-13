@@ -6,6 +6,7 @@ using NaviDeals.AdminAPI.DTOs.Admin;
 using NaviDeals.AdminAPI.DTOs.Auth;
 using NaviDeals.AdminAPI.Helpers;
 using NaviDeals.AdminAPI.Models.Entities;
+using NaviDeals.AdminAPI.Models.Enums;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -17,6 +18,8 @@ public class AuthService : IAuthService
 {
     private const string OtpCacheKeyPrefix = "auth:otp:";
     private const string PasswordResetCacheKeyPrefix = "auth:password-reset:";
+    private const int MaxFailedLoginAttempts = 5;
+    private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
     private readonly AppDbContext _db;
     private readonly IJwtService _jwtService;
@@ -25,6 +28,7 @@ public class AuthService : IAuthService
     private readonly IHostEnvironment _environment;
     private readonly IDistributedCache _cache;
     private readonly IEmailService _emailService;
+    private readonly IAuditService _auditService;
 
     public AuthService(
         AppDbContext db,
@@ -33,7 +37,8 @@ public class AuthService : IAuthService
         IConfiguration configuration,
         IHostEnvironment environment,
         IDistributedCache cache,
-        IEmailService emailService)
+        IEmailService emailService,
+        IAuditService auditService)
     {
         _db = db;
         _jwtService = jwtService;
@@ -42,66 +47,9 @@ public class AuthService : IAuthService
         _environment = environment;
         _cache = cache;
         _emailService = emailService;
+        _auditService = auditService;
     }
 
-    public async Task<LoginResponseDto> LoginAsync(LoginRequestDto dto)
-    {
-        var normalizedEmail = AdminAccountHelper.NormalizeEmail(dto.Email);
-        var admin = await _db.AdminAccounts.FirstOrDefaultAsync(a => a.Email == normalizedEmail);
-
-        if (admin == null || !PasswordHelper.VerifyPassword(dto.Password, admin.PasswordHash))
-        {
-            throw new UnauthorizedAccessException("Invalid email or password.");
-        }
-
-        if (!admin.IsActive)
-        {
-            throw new UnauthorizedAccessException("Account is deactivated.");
-        }
-
-        if (admin.Is2FAEnabled)
-        {
-            if (string.IsNullOrWhiteSpace(dto.Totp))
-            {
-                throw new ArgumentException("2FA code is required.");
-            }
-
-            if (string.IsNullOrEmpty(admin.TotpSecret) || !TotpHelper.ValidateTotp(admin.TotpSecret, dto.Totp))
-            {
-                throw new UnauthorizedAccessException("Invalid 2FA code.");
-            }
-        }
-
-        var permissions = ResolvePermissions(admin.Role, admin.Permissions);
-        var accessToken = _jwtService.GenerateAccessToken(admin.AdminId, admin.Email, admin.Role, permissions);
-        var refreshToken = _jwtService.GenerateRefreshToken();
-
-        _db.RefreshTokens.Add(CreateRefreshTokenEntity(admin.AdminId, admin.Role, refreshToken));
-
-        admin.LastLoginAt = DateTime.UtcNow;
-        admin.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
-
-        _logger.LogInformation("Admin {AdminId} logged in successfully", admin.AdminId);
-
-        return new LoginResponseDto
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken,
-            ExpiresIn = GetAccessTokenExpiryMinutes() * 60,
-            Admin = new AdminProfileDto
-            {
-                AdminId = admin.AdminId,
-                Email = admin.Email,
-                FirstName = admin.FirstName,
-                LastName = admin.LastName,
-                Role = admin.Role,
-                Permissions = permissions,
-                Is2FAEnabled = admin.Is2FAEnabled,
-                LastLoginAt = admin.LastLoginAt
-            }
-        };
-    }
 
     public async Task<TokenResponseDto> RefreshTokenAsync(string refreshToken)
     {
@@ -136,156 +84,22 @@ public class AuthService : IAuthService
         return new TokenResponseDto
         {
             AccessToken = newAccessToken,
-            RefreshToken = newRefreshToken
+            RefreshToken = newRefreshToken,
+            ExpiresIn = GetAccessTokenExpiryMinutes() * 60
         };
     }
 
     public async Task LogoutAsync(ClaimsPrincipal user)
     {
         var userId = GetUserIdFromClaims(user);
-        var tokens = await _db.RefreshTokens
-            .Where(t => t.UserId == userId && !t.IsUsed && !t.IsRevoked)
-            .ToListAsync();
-
-        foreach (var token in tokens)
-        {
-            token.IsRevoked = true;
-        }
-
+        await RevokeActiveTokensAsync(userId);
         await _db.SaveChangesAsync();
+        await _auditService.LogAsync(userId, "LOGOUT", "Auth", userId.ToString(), null, "N/A");
         _logger.LogInformation("User {UserId} logged out and active refresh tokens were revoked", userId);
     }
 
-    public async Task ChangePasswordAsync(ClaimsPrincipal user, ChangePasswordRequestDto dto)
-    {
-        var adminId = GetUserIdFromClaims(user);
-        var admin = await _db.AdminAccounts.FindAsync(adminId)
-            ?? throw new KeyNotFoundException("Admin not found.");
 
-        if (!PasswordHelper.VerifyPassword(dto.CurrentPassword, admin.PasswordHash))
-        {
-            throw new ArgumentException("Current password is incorrect.");
-        }
 
-        if (PasswordHelper.VerifyPassword(dto.NewPassword, admin.PasswordHash))
-        {
-            throw new ArgumentException("New password must be different from the current password.");
-        }
-
-        AdminAccountHelper.ValidatePassword(dto.NewPassword);
-
-        admin.PasswordHash = PasswordHelper.HashPassword(dto.NewPassword);
-        admin.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
-
-        _logger.LogInformation("Admin {AdminId} changed password", adminId);
-    }
-
-    public async Task<AdminProfileDto> GetCurrentUserAsync(ClaimsPrincipal user)
-    {
-        var adminId = GetUserIdFromClaims(user);
-        var admin = await _db.AdminAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.AdminId == adminId)
-            ?? throw new KeyNotFoundException("Admin not found.");
-
-        return new AdminProfileDto
-        {
-            AdminId = admin.AdminId,
-            Email = admin.Email,
-            FirstName = admin.FirstName,
-            LastName = admin.LastName,
-            Role = admin.Role,
-            Permissions = ResolvePermissions(admin.Role, admin.Permissions),
-            Is2FAEnabled = admin.Is2FAEnabled,
-            LastLoginAt = admin.LastLoginAt
-        };
-    }
-
-    public async Task UpdateProfileAsync(ClaimsPrincipal user, UpdateAdminProfileDto dto)
-    {
-        var adminId = GetUserIdFromClaims(user);
-        var admin = await _db.AdminAccounts.FindAsync(adminId)
-            ?? throw new KeyNotFoundException("Admin not found.");
-
-        admin.FirstName = dto.FirstName ?? admin.FirstName;
-        admin.LastName = dto.LastName ?? admin.LastName;
-        
-        if (!string.IsNullOrWhiteSpace(dto.Email))
-        {
-            var normalizedEmail = AdminAccountHelper.NormalizeEmail(dto.Email);
-            if (admin.Email != normalizedEmail)
-            {
-                if (await _db.AdminAccounts.AnyAsync(a => a.Email == normalizedEmail))
-                    throw new InvalidOperationException("Email is already taken.");
-                admin.Email = normalizedEmail;
-            }
-        }
-
-        admin.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
-        _logger.LogInformation("Admin {AdminId} updated profile", adminId);
-    }
-
-    public async Task<object> Setup2FAAsync(ClaimsPrincipal user)
-    {
-        var adminId = GetUserIdFromClaims(user);
-        var admin = await _db.AdminAccounts.FindAsync(adminId)
-            ?? throw new KeyNotFoundException("Admin not found.");
-
-        var secret = TotpHelper.GenerateSecret();
-        admin.TotpSecret = secret;
-        admin.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
-
-        var qrUri = TotpHelper.GenerateQrUri(secret, admin.Email);
-        return new { secret, qrUri };
-    }
-
-    public async Task Enable2FAAsync(ClaimsPrincipal user, string totp)
-    {
-        var adminId = GetUserIdFromClaims(user);
-        var admin = await _db.AdminAccounts.FindAsync(adminId)
-            ?? throw new KeyNotFoundException("Admin not found.");
-
-        if (string.IsNullOrEmpty(admin.TotpSecret))
-        {
-            throw new InvalidOperationException("Please setup 2FA first.");
-        }
-
-        if (!TotpHelper.ValidateTotp(admin.TotpSecret, totp))
-        {
-            throw new ArgumentException("Invalid TOTP code.");
-        }
-
-        admin.Is2FAEnabled = true;
-        admin.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
-
-        _logger.LogInformation("Admin {AdminId} enabled 2FA", adminId);
-    }
-
-    public async Task Disable2FAAsync(ClaimsPrincipal user, string totp)
-    {
-        var adminId = GetUserIdFromClaims(user);
-        var admin = await _db.AdminAccounts.FindAsync(adminId)
-            ?? throw new KeyNotFoundException("Admin not found.");
-
-        if (!admin.Is2FAEnabled)
-        {
-            throw new InvalidOperationException("2FA is not enabled.");
-        }
-
-        if (string.IsNullOrEmpty(admin.TotpSecret) || !TotpHelper.ValidateTotp(admin.TotpSecret, totp))
-        {
-            throw new ArgumentException("Invalid TOTP code.");
-        }
-
-        admin.Is2FAEnabled = false;
-        admin.TotpSecret = null;
-        admin.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
-
-        _logger.LogInformation("Admin {AdminId} disabled 2FA", adminId);
-    }
 
     public async Task ForgotPasswordAsync(string email)
     {
@@ -315,23 +129,26 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("Invalid or expired password reset token.");
         }
 
-        var admin = await _db.AdminAccounts.FirstOrDefaultAsync(a => a.Email == normalizedEmail);
+        var admin = await _db.AdminAccounts.FirstOrDefaultAsync(a => EF.Functions.ILike(a.Email, normalizedEmail));
         if (admin != null)
         {
             admin.PasswordHash = PasswordHelper.HashPassword(newPassword);
             admin.UpdatedAt = DateTime.UtcNow;
+            await RevokeActiveTokensAsync(admin.AdminId);
             await _db.SaveChangesAsync();
             await _cache.RemoveAsync(cacheKey);
 
+            await _auditService.LogAsync(admin.AdminId, "RESET_PASSWORD_ADMIN", "AdminAccount", admin.AdminId.ToString(), null, "N/A");
             _logger.LogInformation("Password reset completed for admin {AdminId}", admin.AdminId);
             return;
         }
 
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail)
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email != null && EF.Functions.ILike(u.Email, normalizedEmail))
             ?? throw new KeyNotFoundException("Account not found.");
 
         user.PasswordHash = PasswordHelper.HashPassword(newPassword);
         user.UpdatedAt = DateTime.UtcNow;
+        await RevokeActiveTokensAsync(user.UserId);
         await _db.SaveChangesAsync();
         await _cache.RemoveAsync(cacheKey);
 
@@ -392,67 +209,20 @@ public class AuthService : IAuthService
         return resetToken;
     }
 
-    public Task<LoginResponseDto> ExternalLoginAsync(string provider, string token, string? fullName = null)
-    {
-        _logger.LogWarning("External login requested for provider {Provider}, but social login is disabled.", provider);
-        throw new InvalidOperationException("Social login is disabled. Please use email and password.");
-    }
 
-    public async Task<object> BootstrapAdminAsync(CreateAdminRequestDto dto)
-    {
-        var bootstrapEnabled = _environment.IsDevelopment() ||
-            _configuration.GetValue<bool>("Security:AllowAdminBootstrap");
+    // BootstrapAdminAsync removed for security. Initial admins should be created via SQL or secure management tools.
 
-        if (!bootstrapEnabled)
-        {
-            throw new InvalidOperationException("Admin bootstrap is disabled in this environment.");
-        }
-
-        if (await _db.AdminAccounts.AnyAsync())
-        {
-            throw new InvalidOperationException("Admin bootstrap has already been completed.");
-        }
-
-        var email = AdminAccountHelper.NormalizeEmail(dto.Email);
-        var role = AdminAccountHelper.NormalizeAdminRole(dto.Role);
-        AdminAccountHelper.ValidatePassword(dto.Password);
-
-        var admin = new AdminAccount
-        {
-            Email = email,
-            PasswordHash = PasswordHelper.HashPassword(dto.Password),
-            FirstName = AdminAccountHelper.RequireValue(dto.FirstName, "First name"),
-            LastName = AdminAccountHelper.RequireValue(dto.LastName, "Last name"),
-            Role = role,
-            IsActive = dto.IsActive,
-            Permissions = AdminAccountHelper.ResolvePermissions(role, dto.Permissions),
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
-        };
-
-        _db.AdminAccounts.Add(admin);
-        await _db.SaveChangesAsync();
-
-        _logger.LogInformation("Initial admin account created for admin {AdminId}", admin.AdminId);
-
-        return new
-        {
-            adminId = admin.AdminId,
-            email = admin.Email,
-            role = admin.Role
-        };
-    }
-
-    public async Task<UserLoginResponseDto> RegisterUserAsync(UserRegisterRequestDto dto)
+    public async Task<UserLoginResponseDto> RegisterUserAsync(UserRegisterRequestDto dto, string? ipAddress = null)
     {
         var normalizedEmail = AdminAccountHelper.NormalizeEmail(dto.Email);
         AdminAccountHelper.ValidatePassword(dto.Password);
 
-        if (await _db.Users.AnyAsync(u => u.Email == normalizedEmail))
+        if (await AccountExistsAsync(normalizedEmail))
         {
             throw new InvalidOperationException("Email is already taken.");
         }
 
+        var now = DateTime.UtcNow;
         var user = new User
         {
             Email = normalizedEmail,
@@ -460,34 +230,45 @@ public class AuthService : IAuthService
             LastName = AdminAccountHelper.RequireValue(dto.LastName, "Last name"),
             PasswordHash = PasswordHelper.HashPassword(dto.Password),
             Role = Roles.Customer,
-            IsActive = true
+            IsActive = true,
+            Status = UserStatus.Active,
+            StatusChangedAt = now,
+            LastLoginAt = now,
+            LastLoginIp = ipAddress,
+            CreatedAt = now,
+            UpdatedAt = now
         };
         _db.Users.Add(user);
-        await _db.SaveChangesAsync();
-
         var permissions = ResolvePermissions(Roles.Customer, null);
-        var token = _jwtService.GenerateAccessToken(user.UserId, user.Email, Roles.Customer, permissions);
+        var accessToken = _jwtService.GenerateAccessToken(user.UserId, user.Email, Roles.Customer, permissions);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+        _db.RefreshTokens.Add(CreateRefreshTokenEntity(user.UserId, Roles.Customer, refreshToken, ipAddress));
+
+        await _db.SaveChangesAsync();
 
         _logger.LogInformation("Registered customer account {UserId}", user.UserId);
 
         return new UserLoginResponseDto
         {
-            AccessToken = token,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            ExpiresIn = GetAccessTokenExpiryMinutes() * 60,
             Role = Roles.Customer,
             UserId = user.UserId
         };
     }
 
-    public async Task<UserLoginResponseDto> RegisterKeeperAsync(KeeperRegisterRequestDto dto)
+    public async Task<UserLoginResponseDto> RegisterKeeperAsync(KeeperRegisterRequestDto dto, string? ipAddress = null)
     {
         var normalizedEmail = AdminAccountHelper.NormalizeEmail(dto.Email);
         AdminAccountHelper.ValidatePassword(dto.Password);
 
-        if (await _db.Users.AnyAsync(u => u.Email == normalizedEmail))
+        if (await AccountExistsAsync(normalizedEmail))
         {
             throw new InvalidOperationException("Email is already taken.");
         }
 
+        var now = DateTime.UtcNow;
         var user = new User
         {
             Email = normalizedEmail,
@@ -495,7 +276,13 @@ public class AuthService : IAuthService
             LastName = AdminAccountHelper.RequireValue(dto.LastName, "Last name"),
             PasswordHash = PasswordHelper.HashPassword(dto.Password),
             Role = Roles.Keeper,
-            IsActive = true
+            IsActive = true,
+            Status = UserStatus.Active,
+            StatusChangedAt = now,
+            LastLoginAt = now,
+            LastLoginIp = ipAddress,
+            CreatedAt = now,
+            UpdatedAt = now
         };
         _db.Users.Add(user);
 
@@ -508,48 +295,73 @@ public class AuthService : IAuthService
         };
         _db.Keepers.Add(keeper);
 
-        await _db.SaveChangesAsync();
-
         var permissions = ResolvePermissions(Roles.Keeper, null);
-        var token = _jwtService.GenerateAccessToken(user.UserId, user.Email, Roles.Keeper, permissions);
+        var accessToken = _jwtService.GenerateAccessToken(user.UserId, user.Email, Roles.Keeper, permissions);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+        _db.RefreshTokens.Add(CreateRefreshTokenEntity(user.UserId, Roles.Keeper, refreshToken, ipAddress));
+
+        await _db.SaveChangesAsync();
 
         _logger.LogInformation("Registered keeper account {UserId}", user.UserId);
 
         return new UserLoginResponseDto
         {
-            AccessToken = token,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            ExpiresIn = GetAccessTokenExpiryMinutes() * 60,
             Role = Roles.Keeper,
             UserId = user.UserId
         };
     }
 
-    public async Task<UserLoginResponseDto> UserLoginAsync(UserLoginRequestDto dto)
+    public async Task<UserLoginResponseDto> UserLoginAsync(UserLoginRequestDto dto, string? ipAddress = null)
     {
         var normalizedEmail = AdminAccountHelper.NormalizeEmail(dto.Email);
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email != null && EF.Functions.ILike(u.Email, normalizedEmail));
 
-        if (user == null || string.IsNullOrWhiteSpace(user.PasswordHash) || !PasswordHelper.VerifyPassword(dto.Password, user.PasswordHash))
+        if (user == null)
         {
+            _logger.LogWarning("Failed login attempt for non-existent user: {Email}", normalizedEmail);
             throw new UnauthorizedAccessException("Invalid credentials.");
         }
 
-        if (!user.IsActive)
+        if (user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTime.UtcNow)
         {
-            throw new UnauthorizedAccessException("Account is suspended.");
+            _logger.LogWarning("Login attempt for locked out user: {Email}", normalizedEmail);
+            throw new UnauthorizedAccessException("Account is temporarily locked. Please try again later.");
         }
 
+        if (string.IsNullOrWhiteSpace(user.PasswordHash) || !PasswordHelper.VerifyPassword(dto.Password, user.PasswordHash))
+        {
+            _logger.LogWarning("Invalid password for user: {Email}", normalizedEmail);
+            await RegisterFailedUserLoginAsync(user);
+            throw new UnauthorizedAccessException("Invalid credentials.");
+        }
+
+        NormalizeExpiredSuspension(user);
+        EnsureUserCanAuthenticate(user, normalizedEmail);
+
+        // Reset failed attempts on success
+        user.FailedLoginAttempts = 0;
+        user.LockoutEnd = null;
         user.LastLoginAt = DateTime.UtcNow;
+        user.LastLoginIp = ipAddress;
         user.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
 
         var permissions = ResolvePermissions(user.Role, null);
-        var token = _jwtService.GenerateAccessToken(user.UserId, user.Email ?? normalizedEmail, user.Role, permissions);
+        var accessToken = _jwtService.GenerateAccessToken(user.UserId, user.Email ?? normalizedEmail, user.Role, permissions);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+        _db.RefreshTokens.Add(CreateRefreshTokenEntity(user.UserId, user.Role, refreshToken, ipAddress));
 
-        _logger.LogInformation("User {UserId} logged in successfully", user.UserId);
+        await _db.SaveChangesAsync();
+
+        _logger.LogInformation("User {UserId} logged in successfully from {IP}", user.UserId, ipAddress ?? "unknown");
 
         return new UserLoginResponseDto
         {
-            AccessToken = token,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            ExpiresIn = GetAccessTokenExpiryMinutes() * 60,
             Role = user.Role,
             UserId = user.UserId
         };
@@ -566,13 +378,14 @@ public class AuthService : IAuthService
         return adminId;
     }
 
-    private RefreshToken CreateRefreshTokenEntity(Guid userId, string role, string rawToken)
+    private RefreshToken CreateRefreshTokenEntity(Guid userId, string role, string rawToken, string? createdByIp = null)
     {
         return new RefreshToken
         {
             Token = HashToken(rawToken),
             UserId = userId,
             Role = role,
+            CreatedByIp = createdByIp,
             ExpiresAt = DateTime.UtcNow.AddDays(GetRefreshTokenExpiryDays())
         };
     }
@@ -582,19 +395,95 @@ public class AuthService : IAuthService
         var admin = await _db.AdminAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.AdminId == userId);
         if (admin != null)
         {
+            if (!admin.IsActive)
+            {
+                throw new UnauthorizedAccessException("Token subject is inactive.");
+            }
+
             return (admin.Email, admin.Role, ResolvePermissions(admin.Role, admin.Permissions));
         }
 
         var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == userId)
             ?? throw new UnauthorizedAccessException("Token subject could not be resolved.");
 
+        if (!IsUserActive(user))
+        {
+            throw new UnauthorizedAccessException("Token subject is inactive.");
+        }
+
         return (user.Email ?? userId.ToString(), user.Role, ResolvePermissions(user.Role, null));
     }
 
     private async Task<bool> AccountExistsAsync(string normalizedEmail)
     {
-        return await _db.AdminAccounts.AnyAsync(a => a.Email == normalizedEmail) ||
-               await _db.Users.AnyAsync(u => u.Email == normalizedEmail);
+        return await _db.AdminAccounts.AnyAsync(a => EF.Functions.ILike(a.Email, normalizedEmail)) ||
+               await _db.Users.AnyAsync(u => u.Email != null && EF.Functions.ILike(u.Email, normalizedEmail));
+    }
+
+
+    private async Task RegisterFailedUserLoginAsync(User user)
+    {
+        user.FailedLoginAttempts += 1;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        if (user.FailedLoginAttempts >= MaxFailedLoginAttempts)
+        {
+            user.LockoutEnd = DateTime.UtcNow.Add(LockoutDuration);
+            user.FailedLoginAttempts = 0;
+        }
+
+        await _db.SaveChangesAsync();
+    }
+
+    private async Task RevokeActiveTokensAsync(Guid userId)
+    {
+        var tokens = await _db.RefreshTokens
+            .Where(t => t.UserId == userId && !t.IsUsed && !t.IsRevoked)
+            .ToListAsync();
+
+        foreach (var token in tokens)
+        {
+            token.IsRevoked = true;
+        }
+    }
+
+    private static bool IsUserActive(User user)
+    {
+        return user.IsActive && user.Status == UserStatus.Active;
+    }
+
+    private static void NormalizeExpiredSuspension(User user)
+    {
+        if (user.Status == UserStatus.Suspended &&
+            user.SuspendedUntil.HasValue &&
+            user.SuspendedUntil.Value <= DateTime.UtcNow)
+        {
+            user.Status = UserStatus.Active;
+            user.IsActive = true;
+            user.StatusReason = null;
+            user.SuspendedUntil = null;
+            user.StatusChangedAt = DateTime.UtcNow;
+        }
+    }
+
+    private void EnsureUserCanAuthenticate(User user, string normalizedEmail)
+    {
+        if (IsUserActive(user))
+        {
+            return;
+        }
+
+        _logger.LogWarning("Login attempt for inactive user: {Email}", normalizedEmail);
+
+        throw user.Status switch
+        {
+            UserStatus.Banned => new UnauthorizedAccessException("Account is banned."),
+            UserStatus.Suspended when user.SuspendedUntil.HasValue =>
+                new UnauthorizedAccessException($"Account is suspended until {user.SuspendedUntil.Value:yyyy-MM-dd HH:mm:ss} UTC."),
+            UserStatus.Suspended => new UnauthorizedAccessException("Account is suspended."),
+            UserStatus.PendingVerification => new UnauthorizedAccessException("Account is pending verification."),
+            _ => new UnauthorizedAccessException("Account is inactive.")
+        };
     }
 
     private static List<string> ResolvePermissions(string role, IEnumerable<string>? permissions)

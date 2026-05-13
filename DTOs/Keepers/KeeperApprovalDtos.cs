@@ -41,3 +41,40 @@ public class SuspendKeeperDto
     [Required]
     public string Reason { get; set; } = string.Empty;
 }
+
+public class KeeperListQueryDto : NaviDeals.AdminAPI.DTOs.Common.PaginationParams
+{
+    public string? Search { get; set; }
+}
+
+public class KeeperDocumentDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public string Url { get; set; } = string.Empty;
+}
+
+public class KeeperApplicationListItemDto
+{
+    public Guid Id { get; set; }
+    public string BusinessName { get; set; } = string.Empty;
+    public string OwnerName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public string Location { get; set; } = "N/A";
+    public DateTime AppliedDate { get; set; }
+    public List<KeeperDocumentDto> Documents { get; set; } = new();
+}
+
+public class KeeperApplicationDetailDto : KeeperApplicationListItemDto
+{
+    public Guid UserId { get; set; }
+    public string? BusinessLicense { get; set; }
+    public string? GstNumber { get; set; }
+    public string? PanNumber { get; set; }
+    public string? SocialLinksJson { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string? RejectionReason { get; set; }
+    public DateTime? ApprovedAt { get; set; }
+}

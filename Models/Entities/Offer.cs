@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using NaviDeals.AdminAPI.Models.Enums;
 
 namespace NaviDeals.AdminAPI.Models.Entities;
@@ -14,7 +15,13 @@ public class Offer
     public decimal? DiscountAmount { get; set; }
     public decimal? MinOrderValue { get; set; }
     public string? CouponCode { get; set; }
-    public string? ImageUrl { get; set; }
+    public string? ImageData { get; set; }
+    public string? Tags { get; set; }
+    public bool IsFlashSale { get; set; }
+    public string? RedemptionInstructions { get; set; }
+    public int? StockQuantity { get; set; }
+    public TimeSpan? AvailableFromTime { get; set; }
+    public TimeSpan? AvailableToTime { get; set; }
     public Guid? CategoryId { get; set; }
     public OfferStatus Status { get; set; } = OfferStatus.Active;
     public int MaxRedemptions { get; set; }
@@ -28,4 +35,11 @@ public class Offer
     public Shop? Shop { get; set; }
     public Category? Category { get; set; }
     public Keeper? Keeper { get; set; }
+
+    [NotMapped]
+    public string? ImageUrl
+    {
+        get => ImageData;
+        set => ImageData = value;
+    }
 }

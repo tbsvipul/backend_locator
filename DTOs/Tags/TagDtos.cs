@@ -13,6 +13,8 @@ public class CreateTagRequestDto
 
     [StringLength(32)]
     public string? Color { get; set; }
+
+    public string? IconData { get; set; }
 }
 
 public class UpdateTagRequestDto
@@ -26,6 +28,7 @@ public class UpdateTagRequestDto
 
     [StringLength(32)]
     public string? Color { get; set; }
+    public string? IconData { get; set; }
     public bool IsActive { get; set; }
 }
 
@@ -35,6 +38,7 @@ public class TagDetailDto
     public string Name { get; set; } = string.Empty;
     public string? Type { get; set; }
     public string? Color { get; set; }
+    public string? IconData { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

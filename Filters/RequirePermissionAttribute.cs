@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
+using NaviDeals.AdminAPI.Constants;
 
 namespace NaviDeals.AdminAPI.Filters;
 
@@ -20,6 +21,13 @@ public class RequirePermissionAttribute : Attribute, IAuthorizationFilter
             return;
         }
 
+        // 1. SuperAdmin Bypass
+        if (user.IsInRole(Roles.SuperAdmin))
+        {
+            return;
+        }
+
+        // 2. Permission Check
         var permissions = user.FindFirst("permissions")?.Value?.Split(',') ?? Array.Empty<string>();
         if (!permissions.Contains(_permission))
         {

@@ -31,6 +31,7 @@ public class AppDbContext : DbContext
     public DbSet<PlatformRule> PlatformRules { get; set; } = null!;
     public DbSet<Journey> Journeys { get; set; } = null!;
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
+    public DbSet<MediaAsset> MediaAssets { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -10,28 +10,28 @@ using NaviDeals.AdminAPI.DTOs.Settings;
 namespace NaviDeals.AdminAPI.Services.Interfaces;
 
 public interface ISystemService {
-    Task<object> GetHealthAsync();
-    Task<PagedResponse<ErrorLog>> GetErrorLogsAsync(PaginationParams paging);
-    Task ResolveErrorAsync(Guid logId, ResolveErrorDto dto);
-    Task<object> GetApiPerformanceAsync(object query);
-    Task<object> GetAlertsAsync();
-    Task<PagedResponse<AuditLog>> GetAuditLogsAsync(PaginationParams paging);
-    Task ToggleMaintenanceModeAsync(ToggleMaintenanceModeDto dto);
-    Task<NaviDeals.AdminAPI.DTOs.System.SystemConfigDto> GetConfigAsync();
+    Task<object> GetHealthAsync(CancellationToken ct = default);
+    Task<PagedResponse<ErrorLog>> GetErrorLogsAsync(PaginationParams paging, CancellationToken ct = default);
+    Task ResolveErrorAsync(Guid logId, ResolveErrorDto dto, CancellationToken ct = default);
+    Task<object> GetApiPerformanceAsync(object query, CancellationToken ct = default);
+    Task<object> GetAlertsAsync(CancellationToken ct = default);
+    Task<PagedResponse<AuditLog>> GetAuditLogsAsync(PaginationParams paging, CancellationToken ct = default);
+    Task ToggleMaintenanceModeAsync(ToggleMaintenanceModeDto dto, CancellationToken ct = default);
+    Task<NaviDeals.AdminAPI.DTOs.System.SystemConfigDto> GetConfigAsync(CancellationToken ct = default);
 }
 
 public interface ISettingsService {
-    Task<object> GetSettingsAsync();
-    Task UpdateSettingsAsync(UpdateSettingsDto dto);
-    Task<object> GetSecuritySettingsAsync();
-    Task UpdateSecuritySettingsAsync(UpdateSecurityDto dto);
-    Task<object> GetAdminsAsync(object query);
-    Task<object> CreateAdminAsync(CreateAdminRequestDto dto);
-    Task<object> GetAdminAsync(Guid adminId);
-    Task UpdateAdminAsync(Guid adminId, UpdateAdminRequestDto dto);
-    Task DeleteAdminAsync(Guid adminId);
-    Task ResetAdminPasswordAsync(Guid adminId);
-    Task TerminateAdminSessionsAsync(Guid adminId);
+    Task<object> GetSettingsAsync(CancellationToken ct = default);
+    Task UpdateSettingsAsync(UpdateSettingsDto dto, CancellationToken ct = default);
+    Task<object> GetSecuritySettingsAsync(CancellationToken ct = default);
+    Task UpdateSecuritySettingsAsync(UpdateSecurityDto dto, CancellationToken ct = default);
+    Task<PagedResponse<AdminListItemDto>> GetAdminsAsync(AdminListQueryDto query, CancellationToken ct = default);
+    Task<AdminDetailDto> CreateAdminAsync(CreateAdminRequestDto dto, CancellationToken ct = default);
+    Task<AdminDetailDto> GetAdminAsync(Guid adminId, CancellationToken ct = default);
+    Task UpdateAdminAsync(Guid adminId, UpdateAdminRequestDto dto, CancellationToken ct = default);
+    Task DeleteAdminAsync(Guid adminId, CancellationToken ct = default);
+    Task ResetAdminPasswordAsync(Guid adminId, CancellationToken ct = default);
+    Task TerminateAdminSessionsAsync(Guid adminId, CancellationToken ct = default);
 }
 
 public interface IFirestoreService {
@@ -46,31 +46,51 @@ public interface IFirestoreService {
 }
 
 public interface IShopService {
-    Task<PagedResponse<ShopSummaryDto>> GetShopsAsync(PaginationParams paging);
-    Task<ShopDetailDto> GetShopAsync(Guid shopId);
-    Task<ShopDetailDto> CreateShopAsync(CreateShopRequestDto dto);
-    Task UpdateShopAsync(Guid shopId, UpdateShopRequestDto dto);
-    Task DeleteShopAsync(Guid shopId);
-    Task UpdateShopStatusAsync(Guid shopId, UpdateShopStatusDto dto);
-    Task VerifyShopAsync(Guid shopId);
-    Task<List<ShopSummaryDto>> GetShopsByKeeperAsync(Guid keeperId);
-    Task AssignTagsAsync(Guid shopId, AssignTagsDto dto);
+    Task<PagedResponse<ShopSummaryDto>> GetShopsAsync(ShopListQueryDto query, CancellationToken ct = default);
+    Task<ShopDetailDto> GetShopAsync(Guid shopId, CancellationToken ct = default);
+    Task<ShopDetailDto> CreateShopAsync(CreateShopRequestDto dto, CancellationToken ct = default);
+    Task UpdateShopAsync(Guid shopId, UpdateShopRequestDto dto, CancellationToken ct = default);
+    Task DeleteShopAsync(Guid shopId, CancellationToken ct = default);
+    Task UpdateShopStatusAsync(Guid shopId, UpdateShopStatusDto dto, CancellationToken ct = default);
+    Task VerifyShopAsync(Guid shopId, CancellationToken ct = default);
+    Task<List<ShopSummaryDto>> GetShopsByKeeperAsync(Guid keeperId, CancellationToken ct = default);
+    Task AssignTagsAsync(Guid shopId, AssignTagsDto dto, CancellationToken ct = default);
 }
 
 public interface ITagService {
-    Task<List<TagDetailDto>> GetTagsAsync(string? type = null);
-    Task<TagDetailDto> GetTagAsync(Guid tagId);
-    Task<TagDetailDto> CreateTagAsync(CreateTagRequestDto dto);
-    Task UpdateTagAsync(Guid tagId, UpdateTagRequestDto dto);
-    Task DeleteTagAsync(Guid tagId);
+    Task<List<TagDetailDto>> GetTagsAsync(string? type = null, CancellationToken ct = default);
+    Task<TagDetailDto> GetTagAsync(Guid tagId, CancellationToken ct = default);
+    Task<TagDetailDto> CreateTagAsync(CreateTagRequestDto dto, CancellationToken ct = default);
+    Task UpdateTagAsync(Guid tagId, UpdateTagRequestDto dto, CancellationToken ct = default);
+    Task DeleteTagAsync(Guid tagId, CancellationToken ct = default);
 }
 
 public interface INotificationService {
-    Task<PagedResponse<NotificationSummaryDto>> GetNotificationsAsync(PaginationParams paging, string? status = null);
-    Task<NotificationDetailDto> GetNotificationByIdAsync(Guid notificationId);
-    Task<NotificationDetailDto> CreateNotificationAsync(CreateNotificationDto dto, Guid adminId);
-    Task UpdateNotificationAsync(Guid notificationId, UpdateNotificationDto dto);
-    Task DeleteNotificationAsync(Guid notificationId);
-    Task SendNotificationAsync(Guid notificationId);
-    Task<NotificationStatsDto> GetNotificationStatsAsync();
+    Task<PagedResponse<NotificationSummaryDto>> GetNotificationsAsync(PaginationParams paging, string? status = null, CancellationToken ct = default);
+    Task<NotificationDetailDto> GetNotificationByIdAsync(Guid notificationId, CancellationToken ct = default);
+    Task<NotificationDetailDto> CreateNotificationAsync(CreateNotificationDto dto, Guid adminId, CancellationToken ct = default);
+    Task UpdateNotificationAsync(Guid notificationId, UpdateNotificationDto dto, CancellationToken ct = default);
+    Task DeleteNotificationAsync(Guid notificationId, CancellationToken ct = default);
+    Task SendNotificationAsync(Guid notificationId, CancellationToken ct = default);
+    Task<NotificationStatsDto> GetNotificationStatsAsync(CancellationToken ct = default);
+}
+
+public interface IAdminOfferService
+{
+    Task<PagedResponse<AdminOfferListItemDto>> GetOffersAsync(AdminOfferListQueryDto query, CancellationToken ct = default);
+    Task UpdateStatusAsync(Guid offerId, UpdateOfferStatusDto dto, CancellationToken ct = default);
+    Task DeleteAsync(Guid offerId, CancellationToken ct = default);
+}
+
+public interface IAdminReviewService
+{
+    Task<PagedResponse<AdminReviewSummaryDto>> GetReviewsAsync(AdminReviewListQueryDto query, CancellationToken ct = default);
+    Task UpdateStatusAsync(Guid reviewId, UpdateReviewStatusDto dto, CancellationToken ct = default);
+}
+
+public interface IAdminJourneyService
+{
+    Task<PagedResponse<AdminJourneyListDto>> GetJourneysAsync(AdminJourneyListQueryDto query, CancellationToken ct = default);
+    Task<AdminJourneyDetailDto> GetJourneyDetailAsync(Guid journeyId, CancellationToken ct = default);
+    Task DeleteJourneyAsync(Guid journeyId, CancellationToken ct = default);
 }

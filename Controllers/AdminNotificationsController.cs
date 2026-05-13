@@ -59,7 +59,7 @@ public class AdminNotificationsController : ControllerBase
     public async Task<IActionResult> UpdateNotification(Guid id, [FromBody] UpdateNotificationDto dto)
     {
         await _notificationService.UpdateNotificationAsync(id, dto);
-        return Ok(ApiResponse<object>.Ok(null, "Notification updated successfully"));
+        return Ok(ApiResponse<object?>.Ok(null, "Notification updated successfully"));
     }
 
     [HttpDelete("{id}")]
@@ -67,7 +67,7 @@ public class AdminNotificationsController : ControllerBase
     public async Task<IActionResult> DeleteNotification(Guid id)
     {
         await _notificationService.DeleteNotificationAsync(id);
-        return Ok(ApiResponse<object>.Ok(null, "Notification deleted successfully"));
+        return Ok(ApiResponse<object?>.Ok(null, "Notification deleted successfully"));
     }
 
     [HttpPost("{id}/send")]
@@ -75,7 +75,7 @@ public class AdminNotificationsController : ControllerBase
     public async Task<IActionResult> SendNotification(Guid id)
     {
         await _notificationService.SendNotificationAsync(id);
-        return Ok(ApiResponse<object>.Ok(null, "Notification triggered for sending"));
+        return Ok(ApiResponse<object?>.Ok(null, "Notification triggered for sending"));
     }
 }
 

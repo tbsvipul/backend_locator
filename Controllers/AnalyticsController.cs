@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using NaviDeals.AdminAPI.DTOs.Common;
 using NaviDeals.AdminAPI.Services.Interfaces;
 using NaviDeals.AdminAPI.Filters;
-using NaviDeals.AdminAPI.Filters;
 using NaviDeals.AdminAPI.Constants;
 using NaviDeals.AdminAPI.DTOs.Analytics;
 

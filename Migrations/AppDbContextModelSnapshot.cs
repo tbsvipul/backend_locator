@@ -43,6 +43,12 @@ namespace NaviDeals.AdminAPI.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("email");
 
+                    b.Property<int>("FailedLoginAttempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("FailedLoginAttempts");
+
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -76,6 +82,10 @@ namespace NaviDeals.AdminAPI.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("last_name");
 
+                    b.Property<DateTime?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LockoutEnd");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasMaxLength(512)
@@ -84,7 +94,8 @@ namespace NaviDeals.AdminAPI.Migrations
 
                     b.Property<List<string>>("Permissions")
                         .IsRequired()
-                        .HasColumnType("text[]");
+                        .HasColumnType("text[]")
+                        .HasColumnName("Permissions");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -187,7 +198,7 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Icon")
+                    b.Property<string>("IconData")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
@@ -410,7 +421,7 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DocumentUrl")
+                    b.Property<string>("DocumentData")
                         .HasColumnType("text");
 
                     b.Property<string>("GstNumber")
@@ -420,6 +431,9 @@ namespace NaviDeals.AdminAPI.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("RejectionReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SocialLinksJson")
                         .HasColumnType("text");
 
                     b.Property<int>("Status")
@@ -466,6 +480,48 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("loyalty_wallets", (string)null);
+                });
+
+            modelBuilder.Entity("NaviDeals.AdminAPI.Models.Entities.MediaAsset", b =>
+                {
+                    b.Property<Guid>("AssetId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("AssetId");
+
+                    b.Property<string>("AssetType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("AssetType");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("ContentType");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<byte[]>("Data")
+                        .HasColumnType("bytea")
+                        .HasColumnName("Data");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("FileName");
+
+                    b.Property<Guid?>("RelatedId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RelatedId");
+
+                    b.HasKey("AssetId");
+
+                    b.ToTable("MediaAssets", (string)null);
                 });
 
             modelBuilder.Entity("NaviDeals.AdminAPI.Models.Entities.ModerationQueueItem", b =>
@@ -621,6 +677,12 @@ namespace NaviDeals.AdminAPI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<TimeSpan?>("AvailableFromTime")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("AvailableToTime")
+                        .HasColumnType("interval");
+
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
@@ -645,10 +707,13 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ImageUrl")
+                    b.Property<string>("ImageData")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFlashSale")
                         .HasColumnType("boolean");
 
                     b.Property<Guid>("KeeperId")
@@ -660,6 +725,9 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<decimal?>("MinOrderValue")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("RedemptionInstructions")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("ShopId")
                         .HasColumnType("uuid");
 
@@ -668,6 +736,12 @@ namespace NaviDeals.AdminAPI.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<int?>("StockQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tags")
+                        .HasColumnType("text");
 
                     b.Property<string>("TermsAndConditions")
                         .HasColumnType("text");
@@ -916,6 +990,15 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<string>("Address")
                         .HasColumnType("text");
 
+                    b.Property<string>("AdminNotes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Amenities")
+                        .HasColumnType("text");
+
+                    b.Property<string>("BusinessHoursJson")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
@@ -931,10 +1014,13 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<string>("GooglePlaceId")
                         .HasColumnType("text");
 
-                    b.Property<string>("ImageUrl")
+                    b.Property<string>("ImageData")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsOpen")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsVerified")
@@ -953,7 +1039,16 @@ namespace NaviDeals.AdminAPI.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<double?>("NotificationRadius")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Tags")
                         .HasColumnType("text");
 
                     b.Property<string>("TagsJson")
@@ -982,6 +1077,9 @@ namespace NaviDeals.AdminAPI.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IconData")
+                        .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -1013,6 +1111,9 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("text");
 
+                    b.Property<int>("FailedLoginAttempts")
+                        .HasColumnType("integer");
+
                     b.Property<string>("FcmToken")
                         .HasColumnType("text");
 
@@ -1032,6 +1133,9 @@ namespace NaviDeals.AdminAPI.Migrations
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("LastLoginIp")
+                        .HasColumnType("text");
+
                     b.Property<double?>("LastLongitude")
                         .HasColumnType("double precision");
 
@@ -1039,18 +1143,33 @@ namespace NaviDeals.AdminAPI.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
-                    b.Property<string>("ProfilePhotoUrl")
+                    b.Property<string>("ProfilePhotoData")
                         .HasColumnType("text");
 
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StatusChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("StatusReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("SuspendedUntil")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

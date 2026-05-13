@@ -1,7 +1,15 @@
 using System.ComponentModel.DataAnnotations;
 using NaviDeals.AdminAPI.DTOs.Users;
+using NaviDeals.AdminAPI.DTOs.Common;
 
 namespace NaviDeals.AdminAPI.DTOs.Shops;
+
+public class ShopListQueryDto : PaginationParams
+{
+    public string? Search { get; set; }
+    public string? Status { get; set; }
+    public Guid? KeeperId { get; set; }
+}
 
 public class CreateShopRequestDto
 {

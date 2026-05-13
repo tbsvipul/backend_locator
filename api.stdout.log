@@ -1,0 +1,378 @@
+[14:47:56 INF] Executed DbCommand (44ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND
+          c.relname='__EFMigrationsHistory'
+)
+[14:47:56 INF] Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT "MigrationId", "ProductVersion"
+FROM "__EFMigrationsHistory"
+ORDER BY "MigrationId";
+[14:47:57 INF] Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND
+          c.relname='__EFMigrationsHistory'
+)
+[14:47:57 INF] Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND
+          c.relname='__EFMigrationsHistory'
+)
+[14:47:57 INF] Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT "MigrationId", "ProductVersion"
+FROM "__EFMigrationsHistory"
+ORDER BY "MigrationId";
+[14:47:57 INF] No migrations were applied. The database is already up to date.
+[14:47:57 INF] Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT EXISTS (
+    SELECT 1
+    FROM "Categories" AS c)
+[14:47:57 INF] Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT s."ShopId", s."Address", s."AdminNotes", s."Amenities", s."BusinessHoursJson", s."CategoryId", s."CreatedAt", s."Description", s."Email", s."GooglePlaceId", s."ImageData", s."IsActive", s."IsOpen", s."IsVerified", s."KeeperId", s."Latitude", s."Longitude", s."Name", s."NotificationRadius", s."PhoneNumber", s."RejectionReason", s."Tags", s."TagsJson", s."UpdatedAt", c."CategoryId", c."Color", c."CreatedAt", c."Description", c."DisplayOrder", c."IconData", c."IsActive", c."Name", c."ParentCategoryId", c."UpdatedAt"
+FROM "Shops" AS s
+LEFT JOIN "Categories" AS c ON s."CategoryId" = c."CategoryId"
+[14:47:57 INF] User profile is available. Using 'C:\Users\techbrein\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+[14:47:57 INF] Now listening on: http://0.0.0.0:5247
+[14:47:57 INF] Application started. Press Ctrl+C to shut down.
+[14:47:57 INF] Hosting environment: Development
+[14:47:57 INF] Content root path: D:\git_updateds\project\WebApplication1
+[14:48:21 INF] Request starting HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/login - application/json 2
+[14:48:21 WRN] Failed to determine the https port for redirect.
+[14:48:21 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:18:21 (TraceId: 0HNLGQ29QOKB7:00000001)
+[14:48:21 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:48:21 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:48:21 INF] Executing BadRequestObjectResult, writing value of type 'Microsoft.AspNetCore.Mvc.ValidationProblemDetails'.
+[14:48:21 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 75.8585ms
+[14:48:21 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:48:21 INF] HTTP POST /api/v1/auth/login responded 400 in 152.6024 ms (TraceId: 0HNLGQ29QOKB7:00000001)
+[14:48:21 INF] Request finished HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/login - 400 null application/problem+json; charset=utf-8 200.7932ms
+[14:48:45 INF] Request starting HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/login - application/json 72
+[14:48:45 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:18:45 (TraceId: 0HNLGQ29QOKB8:00000001)
+[14:48:45 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:48:45 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:48:45 INF] Executed DbCommand (10ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:48:45 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 141.9488ms
+[14:48:45 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:48:45 WRN] Business exception (TraceId: 00-f68e85aab000f9e7268479c0db3b5266-3079a8745416105b-00): Invalid email or password.
+[14:48:45 INF] Request finished HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/login - 401 null application/problem+json 167.4103ms
+[14:50:10 INF] Request starting HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - null null
+[14:50:10 INF] HTTP OPTIONS /api/v1/auth/login started at 05/13/2026 09:20:10 (TraceId: 0HNLGQ29QOKB9:00000001)
+[14:50:10 INF] CORS policy execution successful.
+[14:50:10 INF] HTTP OPTIONS /api/v1/auth/login responded 204 in 2.8313 ms (TraceId: 0HNLGQ29QOKB9:00000001)
+[14:50:10 INF] Request finished HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - 204 null null 4.6893ms
+[14:50:10 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:10 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:10 (TraceId: 0HNLGQ29QOKB9:00000002)
+[14:50:10 INF] CORS policy execution successful.
+[14:50:10 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:10 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:10 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:10 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 63.5552ms
+[14:50:10 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:10 WRN] Business exception (TraceId: 00-f2a1f8faa1ec24d5340d6bcf136cd7db-1ca93e6cea2648bf-00): Invalid email or password.
+[14:50:10 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 74.3303ms
+[14:50:16 INF] Request starting HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - null null
+[14:50:16 INF] HTTP OPTIONS /api/v1/auth/login started at 05/13/2026 09:20:16 (TraceId: 0HNLGQ29QOKB9:00000003)
+[14:50:16 INF] CORS policy execution successful.
+[14:50:16 INF] HTTP OPTIONS /api/v1/auth/login responded 204 in 0.6904 ms (TraceId: 0HNLGQ29QOKB9:00000003)
+[14:50:16 INF] Request finished HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - 204 null null 2.0337ms
+[14:50:16 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:16 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:16 (TraceId: 0HNLGQ29QOKB9:00000004)
+[14:50:16 INF] CORS policy execution successful.
+[14:50:16 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:16 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:16 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:16 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 3.982ms
+[14:50:16 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:16 WRN] Business exception (TraceId: 00-00dd7724852f6951b521080041cd359f-c8c3e3297ece313c-00): Invalid email or password.
+[14:50:16 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 7.6772ms
+[14:50:18 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:18 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:18 (TraceId: 0HNLGQ29QOKB9:00000005)
+[14:50:18 INF] CORS policy execution successful.
+[14:50:18 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:18 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:18 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:18 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 2.8224ms
+[14:50:18 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:18 WRN] Business exception (TraceId: 00-d2dd0344edb7965e90259cc127bd00fc-13c08fde75552284-00): Invalid email or password.
+[14:50:18 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 6.6926ms
+[14:50:18 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:18 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:18 (TraceId: 0HNLGQ29QOKB9:00000006)
+[14:50:18 INF] CORS policy execution successful.
+[14:50:19 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:19 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:19 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 3.5803ms
+[14:50:19 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 WRN] Business exception (TraceId: 00-f4e77b21bd4858a1cbf58a6f9877aaac-1bd88ce7020cb866-00): Invalid email or password.
+[14:50:19 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 7.2426ms
+[14:50:19 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:19 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:19 (TraceId: 0HNLGQ29QOKB9:00000007)
+[14:50:19 INF] CORS policy execution successful.
+[14:50:19 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:19 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:19 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 2.5709ms
+[14:50:19 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 WRN] Business exception (TraceId: 00-f4995db020697f00562fa40e017c6193-dedaed11b3b1dd95-00): Invalid email or password.
+[14:50:19 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 6.2394ms
+[14:50:19 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:19 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:19 (TraceId: 0HNLGQ29QOKB9:00000008)
+[14:50:19 INF] CORS policy execution successful.
+[14:50:19 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:19 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:19 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 3.191ms
+[14:50:19 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 WRN] Business exception (TraceId: 00-62bfc465fb5267abe05d12cf8aa8f7be-89918dd22781bde2-00): Invalid email or password.
+[14:50:19 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 7.1311ms
+[14:50:19 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:19 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:19 (TraceId: 0HNLGQ29QOKB9:00000009)
+[14:50:19 INF] CORS policy execution successful.
+[14:50:19 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:19 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:19 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 2.477ms
+[14:50:19 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 WRN] Business exception (TraceId: 00-74cc55d8286547fe8af4b71a6a08a845-e2c91dbbab889bca-00): Invalid email or password.
+[14:50:19 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 6.1551ms
+[14:50:19 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:19 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:19 (TraceId: 0HNLGQ29QOKB9:0000000A)
+[14:50:19 INF] CORS policy execution successful.
+[14:50:19 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:19 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:19 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 4.0893ms
+[14:50:19 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:19 WRN] Business exception (TraceId: 00-fa89ad2dcacc80eef29036a4ab54b94c-11450b490efbeca9-00): Invalid email or password.
+[14:50:19 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 7.6651ms
+[14:50:26 INF] Request starting HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - null null
+[14:50:26 INF] HTTP OPTIONS /api/v1/auth/login started at 05/13/2026 09:20:26 (TraceId: 0HNLGQ29QOKB9:0000000B)
+[14:50:26 INF] CORS policy execution successful.
+[14:50:26 INF] HTTP OPTIONS /api/v1/auth/login responded 204 in 0.6554 ms (TraceId: 0HNLGQ29QOKB9:0000000B)
+[14:50:26 INF] Request finished HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - 204 null null 1.5094ms
+[14:50:26 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:26 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:26 (TraceId: 0HNLGQ29QOKB9:0000000C)
+[14:50:26 INF] CORS policy execution successful.
+[14:50:26 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:26 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:26 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:26 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 3.1306ms
+[14:50:26 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:26 WRN] Business exception (TraceId: 00-b12e99e0d77e5f1a7c935fa811da9202-2d75e488a720fa5b-00): Invalid email or password.
+[14:50:26 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 8.6414ms
+[14:50:27 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:27 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:27 (TraceId: 0HNLGQ29QOKB9:0000000D)
+[14:50:27 INF] CORS policy execution successful.
+[14:50:27 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:27 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:27 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:27 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 4.3926ms
+[14:50:27 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:27 WRN] Business exception (TraceId: 00-0cf509dabd6b24c58d502e3afecfaf52-49cf398fcba26e7e-00): Invalid email or password.
+[14:50:27 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 8.0625ms
+[14:50:27 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:27 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:27 (TraceId: 0HNLGQ29QOKB9:0000000E)
+[14:50:27 INF] CORS policy execution successful.
+[14:50:27 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:27 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:27 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:27 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 2.6773ms
+[14:50:27 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:27 WRN] Business exception (TraceId: 00-3d738ba195ece1fbe106a552b2e92174-92871895afbc7f52-00): Invalid email or password.
+[14:50:27 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 6.1807ms
+[14:50:27 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:27 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:27 (TraceId: 0HNLGQ29QOKB9:0000000F)
+[14:50:27 INF] CORS policy execution successful.
+[14:50:27 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:27 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:27 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:27 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 2.7143ms
+[14:50:27 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:27 WRN] Business exception (TraceId: 00-9f787ba705a537da1c3d7717f81c33d8-e4bae8aac2922fdb-00): Invalid email or password.
+[14:50:27 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 6.9123ms
+[14:50:49 INF] Request starting HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - null null
+[14:50:49 INF] HTTP OPTIONS /api/v1/auth/login started at 05/13/2026 09:20:49 (TraceId: 0HNLGQ29QOKB9:00000010)
+[14:50:49 INF] CORS policy execution successful.
+[14:50:49 INF] HTTP OPTIONS /api/v1/auth/login responded 204 in 0.9451 ms (TraceId: 0HNLGQ29QOKB9:00000010)
+[14:50:49 INF] Request finished HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - 204 null null 2.2872ms
+[14:50:49 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:49 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:49 (TraceId: 0HNLGQ29QOKB9:00000011)
+[14:50:49 INF] CORS policy execution successful.
+[14:50:49 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:49 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:49 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:49 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 2.3654ms
+[14:50:49 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:49 WRN] Business exception (TraceId: 00-df4ede227001aa8abda12004e251b0cb-0093bed8ac14cce9-00): Invalid email or password.
+[14:50:49 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 5.4729ms
+[14:50:50 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 50
+[14:50:50 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:50 (TraceId: 0HNLGQ29QOKB9:00000012)
+[14:50:50 INF] CORS policy execution successful.
+[14:50:50 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:50 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:50 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:50 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 3.3194ms
+[14:50:50 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:50 WRN] Business exception (TraceId: 00-fabed7aaf49a90a59a7a5eec5f89a9db-777f90e6a3219d12-00): Invalid email or password.
+[14:50:50 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 8.9724ms
+[14:50:57 INF] Request starting HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - null null
+[14:50:57 INF] HTTP OPTIONS /api/v1/auth/login started at 05/13/2026 09:20:57 (TraceId: 0HNLGQ29QOKB9:00000013)
+[14:50:57 INF] CORS policy execution successful.
+[14:50:57 INF] HTTP OPTIONS /api/v1/auth/login responded 204 in 1.4318 ms (TraceId: 0HNLGQ29QOKB9:00000013)
+[14:50:57 INF] Request finished HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - 204 null null 2.3222ms
+[14:50:57 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:50:57 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:20:57 (TraceId: 0HNLGQ29QOKB9:00000014)
+[14:50:57 INF] CORS policy execution successful.
+[14:50:57 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:57 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:50:57 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:50:57 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 2.9538ms
+[14:50:57 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:50:57 WRN] Business exception (TraceId: 00-63eeb8f6d610f72a2da9076be6a71708-02516d075c84144f-00): Invalid email or password.
+[14:50:57 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 6.7142ms
+[14:51:11 INF] Request starting HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - null null
+[14:51:11 INF] HTTP OPTIONS /api/v1/auth/login started at 05/13/2026 09:21:11 (TraceId: 0HNLGQ29QOKBB:00000001)
+[14:51:11 INF] CORS policy execution successful.
+[14:51:11 INF] HTTP OPTIONS /api/v1/auth/login responded 204 in 1.4124 ms (TraceId: 0HNLGQ29QOKBB:00000001)
+[14:51:11 INF] Request finished HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - 204 null null 3.4742ms
+[14:51:11 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:51:11 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:21:11 (TraceId: 0HNLGQ29QOKBB:00000002)
+[14:51:11 INF] CORS policy execution successful.
+[14:51:11 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:51:11 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:51:11 INF] Executed DbCommand (2ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:51:11 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 6.4783ms
+[14:51:11 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:51:11 WRN] Business exception (TraceId: 00-d3762e74a8ff8602d432dfde860faf17-fa478c52ca04884f-00): Invalid email or password.
+[14:51:11 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 13.7899ms
+[14:51:16 INF] Request starting HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/bootstrap-admin - application/json 180
+[14:51:16 INF] HTTP POST /api/v1/auth/bootstrap-admin started at 05/13/2026 09:21:16 (TraceId: 0HNLGQ29QOKBD:00000001)
+[14:51:16 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.BootstrapAdmin (NaviDeals.AdminAPI)'
+[14:51:16 INF] Route matched with {action = "BootstrapAdmin", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] BootstrapAdmin(NaviDeals.AdminAPI.DTOs.Admin.CreateAdminRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:51:16 INF] Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT EXISTS (
+    SELECT 1
+    FROM admin_accounts AS a)
+[14:51:16 INF] Executed DbCommand (12ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = DateTime), @p2='?', @p3='?', @p4='?' (DbType = DateTime), @p5='?', @p6='?', @p7='?' (DbType = DateTime), @p8='?', @p9='?' (DbType = Object), @p10='?', @p11='?', @p12='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+INSERT INTO admin_accounts (admin_id, created_at, email, first_name, last_login_at, last_login_ip, last_name, "LockoutEnd", password_hash, "Permissions", role, totp_secret, updated_at)
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12)
+RETURNING "FailedLoginAttempts", is_2fa_enabled, is_active;
+[14:51:16 INF] Initial admin account created for admin d8153fec-0776-4187-9885-2a41a912e74b
+[14:51:16 INF] Executing CreatedResult, writing value of type 'NaviDeals.AdminAPI.DTOs.Common.ApiResponse`1[[System.Object, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+[14:51:16 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.BootstrapAdmin (NaviDeals.AdminAPI) in 696.8154ms
+[14:51:16 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.BootstrapAdmin (NaviDeals.AdminAPI)'
+[14:51:16 INF] HTTP POST /api/v1/auth/bootstrap-admin responded 201 in 701.9662 ms (TraceId: 0HNLGQ29QOKBD:00000001)
+[14:51:16 INF] Request finished HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/bootstrap-admin - 201 null application/json; charset=utf-8 702.7612ms
+[14:51:45 INF] Request starting HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/login - application/json 72
+[14:51:45 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:21:45 (TraceId: 0HNLGQ29QOKBE:00000001)
+[14:51:45 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:51:45 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:51:45 INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:51:45 INF] Executed DbCommand (4ms) [Parameters=[@p2='?' (DbType = Guid), @p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime), @p3='?' (DbType = DateTime), @p4='?', @p5='?' (DbType = DateTime), @p6='?' (DbType = Boolean), @p7='?' (DbType = Boolean), @p8='?', @p9='?', @p10='?', @p11='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+UPDATE admin_accounts SET last_login_at = @p0, updated_at = @p1
+WHERE admin_id = @p2;
+INSERT INTO refresh_tokens ("CreatedAt", "CreatedByIp", "ExpiresAt", "IsRevoked", "IsUsed", "ReplacedByToken", "Role", "Token", "UserId")
+VALUES (@p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11)
+RETURNING "Id";
+[14:51:45 INF] Admin d8153fec-0776-4187-9885-2a41a912e74b logged in successfully
+[14:51:45 INF] Executing OkObjectResult, writing value of type 'NaviDeals.AdminAPI.DTOs.Common.ApiResponse`1[[NaviDeals.AdminAPI.DTOs.Auth.LoginResponseDto, NaviDeals.AdminAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+[14:51:45 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 551.997ms
+[14:51:45 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:51:45 INF] HTTP POST /api/v1/auth/login responded 200 in 553.6967 ms (TraceId: 0HNLGQ29QOKBE:00000001)
+[14:51:45 INF] Request finished HTTP/1.1 POST http://127.0.0.1:5247/api/v1/auth/login - 200 null application/json; charset=utf-8 554.2974ms
+[14:57:47 INF] Request starting HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - null null
+[14:57:47 INF] HTTP OPTIONS /api/v1/auth/login started at 05/13/2026 09:27:47 (TraceId: 0HNLGQ29QOKBF:00000001)
+[14:57:47 INF] CORS policy execution successful.
+[14:57:47 INF] HTTP OPTIONS /api/v1/auth/login responded 204 in 0.4213 ms (TraceId: 0HNLGQ29QOKBF:00000001)
+[14:57:47 INF] Request finished HTTP/1.1 OPTIONS http://localhost:5247/api/v1/auth/login - 204 null null 1.0183ms
+[14:57:47 INF] Request starting HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - application/json 49
+[14:57:47 INF] HTTP POST /api/v1/auth/login started at 05/13/2026 09:27:47 (TraceId: 0HNLGQ29QOKBF:00000002)
+[14:57:47 INF] CORS policy execution successful.
+[14:57:47 INF] Executing endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:57:47 INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(NaviDeals.AdminAPI.DTOs.Auth.LoginRequestDto) on controller NaviDeals.AdminAPI.Controllers.AuthController (NaviDeals.AdminAPI).
+[14:57:47 INF] Executed DbCommand (3ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='Text', CommandTimeout='30']
+SELECT a.admin_id, a.created_at, a.email, a."FailedLoginAttempts", a.first_name, a.is_2fa_enabled, a.is_active, a.last_login_at, a.last_login_ip, a.last_name, a."LockoutEnd", a.password_hash, a."Permissions", a.role, a.totp_secret, a.updated_at
+FROM admin_accounts AS a
+WHERE a.email = @__normalizedEmail_0
+LIMIT 1
+[14:57:47 INF] Executed action NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI) in 59.5786ms
+[14:57:47 INF] Executed endpoint 'NaviDeals.AdminAPI.Controllers.AuthController.Login (NaviDeals.AdminAPI)'
+[14:57:47 WRN] Business exception (TraceId: 00-40362f262c440543fd175258efcc8d23-56d6edce81d41234-00): Invalid email or password.
+[14:57:47 INF] Request finished HTTP/1.1 POST http://localhost:5247/api/v1/auth/login - 401 null application/problem+json 62.646ms

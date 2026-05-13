@@ -53,3 +53,30 @@ public class UpdateAdminProfileDto
     public string? LastName { get; set; }
     public string? Email { get; set; }
 }
+
+public class AdminListQueryDto : NaviDeals.AdminAPI.DTOs.Common.PaginationParams
+{
+    public string? Search { get; set; }
+    public string? Role { get; set; }
+    public bool? IsActive { get; set; }
+}
+
+public class AdminListItemDto
+{
+    public Guid AdminId { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public string FullName => $"{FirstName} {LastName}".Trim();
+    public string Role { get; set; } = string.Empty;
+    public bool IsActive { get; set; }
+    public bool Is2FAEnabled { get; set; }
+    public DateTime? LastLoginAt { get; set; }
+}
+
+public class AdminDetailDto : AdminListItemDto
+{
+    public List<string> Permissions { get; set; } = new();
+    public int FailedLoginAttempts { get; set; }
+    public DateTime? LockoutEnd { get; set; }
+}

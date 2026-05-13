@@ -17,11 +17,11 @@ public static class Permissions
 
     // Shops
     public const string ShopsView    = "Shops.View";
-    public const string ShopsCreate  = "Shops.Create";        // Keeper can register shop
+    public const string ShopsCreate  = "Shops.Create";
     public const string ShopsEdit    = "Shops.Edit";
     public const string ShopsDelete  = "Shops.Delete";
-    public const string ShopsApprove = "Shops.Approve";      // NEW: Admin approves shop
-    public const string ShopsReject  = "Shops.Reject";        // NEW: Optional - Admin can reject
+    public const string ShopsApprove = "Shops.Approve";
+    public const string ShopsReject  = "Shops.Reject";
 
     // Categories
     public const string CategoriesView   = "Categories.View";
@@ -35,28 +35,29 @@ public static class Permissions
     public const string TagsEdit   = "Tags.Edit";
     public const string TagsDelete = "Tags.Delete";
 
-    // Offers (New)
+    // Offers
     public const string OffersView    = "Offers.View";
     public const string OffersCreate  = "Offers.Create";
     public const string OffersEdit    = "Offers.Edit";
     public const string OffersDelete  = "Offers.Delete";
     public const string OffersApprove = "Offers.Approve";
 
-    // Routes (New)
+    // Routes
     public const string RoutesView = "Routes.View";
 
-    // Reviews (New)
+    // Reviews
     public const string ReviewsView  = "Reviews.View";
     public const string ReviewsReply = "Reviews.Reply";
 
-    // Loyalty (New)
+    // Loyalty
     public const string LoyaltyView = "Loyalty.View";
     public const string LoyaltyEdit = "Loyalty.Edit";
 
-    // Rules & Journeys (New)
+    // Rules & Journeys
     public const string RulesView    = "Rules.View";
     public const string RulesEdit    = "Rules.Edit";
     public const string JourneysView = "Journeys.View";
+    public const string JourneysDelete = "Journeys.Delete";
 
     // Moderation
     public const string ModerationView    = "Moderation.View";
@@ -74,15 +75,12 @@ public static class Permissions
     public const string AdminsManage       = "Admins.Manage";
     public const string NotificationsView = "Notifications.View";
     public const string NotificationsSend = "Notifications.Send";
-
 }
 
 public static class Roles
 {
     public const string SuperAdmin = "super_admin";
     public const string Admin      = "admin";
-    public const string Moderator  = "moderator";
-    public const string Analyst    = "analyst";
     public const string Keeper     = "keeper";
     public const string Customer   = "customer";
 }
@@ -101,7 +99,7 @@ public static class AppPermissions
             Permissions.TagsView, Permissions.TagsCreate, Permissions.TagsEdit, Permissions.TagsDelete,
             Permissions.OffersView, Permissions.OffersCreate, Permissions.OffersEdit, Permissions.OffersDelete, Permissions.OffersApprove,
             Permissions.RoutesView, Permissions.ReviewsView, Permissions.ReviewsReply, Permissions.LoyaltyView, Permissions.LoyaltyEdit,
-            Permissions.RulesView, Permissions.RulesEdit, Permissions.JourneysView,
+            Permissions.RulesView, Permissions.RulesEdit, Permissions.JourneysView, Permissions.JourneysDelete,
             Permissions.ModerationView, Permissions.ModerationApprove, Permissions.ModerationReject, Permissions.ModerationEdit,
             Permissions.AnalyticsView, Permissions.ReportsGenerate,
             Permissions.SystemView, Permissions.SettingsEdit, Permissions.AdminsManage,
@@ -118,47 +116,29 @@ public static class AppPermissions
             Permissions.TagsView, Permissions.TagsCreate, Permissions.TagsEdit, Permissions.TagsDelete,
             Permissions.OffersView, Permissions.OffersApprove,
             Permissions.RoutesView, Permissions.ReviewsView, Permissions.LoyaltyView,
+            Permissions.JourneysView, Permissions.JourneysDelete,
             Permissions.ModerationView, Permissions.ModerationApprove, Permissions.ModerationReject, Permissions.ModerationEdit,
             Permissions.AnalyticsView, Permissions.ReportsGenerate,
             Permissions.SystemView,
             Permissions.NotificationsView, Permissions.NotificationsSend
         },
 
-        [Roles.Moderator] = new List<string>
-        {
-            Permissions.UsersView, 
-            Permissions.KeepersView, 
-            Permissions.ShopsView, 
-            Permissions.TagsView,
-            Permissions.OffersView, Permissions.ReviewsView,
-            Permissions.ModerationView, Permissions.ModerationApprove, Permissions.ModerationReject,
-            Permissions.AnalyticsView
-        },
-
-        [Roles.Analyst] = new List<string>
-        {
-            Permissions.AnalyticsView, 
-            Permissions.ReportsGenerate,
-            Permissions.RoutesView,
-            Permissions.JourneysView
-        },
-
         [Roles.Keeper] = new List<string>
         {
-            Permissions.ShopsView, 
+            Permissions.ShopsView,
             Permissions.ShopsCreate,
-            Permissions.ShopsEdit, 
+            Permissions.ShopsEdit,
             Permissions.OffersView, Permissions.OffersCreate, Permissions.OffersEdit, Permissions.OffersDelete,
             Permissions.ReviewsView, Permissions.ReviewsReply,
             Permissions.LoyaltyView,
-            Permissions.TagsView, 
+            Permissions.TagsView,
             Permissions.AnalyticsView
         },
 
         [Roles.Customer] = new List<string>
         {
-            Permissions.ShopsView, 
-            Permissions.CategoriesView, 
+            Permissions.ShopsView,
+            Permissions.CategoriesView,
             Permissions.OffersView,
             Permissions.RoutesView,
             Permissions.ReviewsView,

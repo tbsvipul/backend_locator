@@ -20,6 +20,7 @@ public class Notification
     public DateTime? ExpiresAt { get; set; }
     
     public Guid? SentById { get; set; }
+    public Guid? SentByAdminAdminId { get; set; }
     public int RecipientCount { get; set; } = 0;
     
     public string? MetadataJson { get; set; } // Extra data as JSON

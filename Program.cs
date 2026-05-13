@@ -16,6 +16,9 @@ using NaviDeals.AdminAPI.Validators;
 using NaviDeals.AdminAPI.Models.Entities;
 using NaviDeals.AdminAPI.Constants;
 using NaviDeals.AdminAPI.Helpers;
+using NaviDeals.AdminAPI.Data.Interfaces;
+using NaviDeals.AdminAPI.Data.Repositories;
+using AutoMapper;
 using Serilog;
 using System.Text;
 
@@ -93,7 +96,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddHealthChecks();
-builder.Services.AddAutoMapper(typeof(UserMappingProfile));
+builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(Program).Assembly));
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
 builder.Services.AddMemoryCache();
@@ -151,28 +154,43 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAdminAuthService, AdminAuthService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJourneyService, JourneyService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
 
-builder.Services.AddScoped<IReviewService, ExtraServiceStub>();
-builder.Services.AddScoped<ILoyaltyService, ExtraServiceStub>();
-builder.Services.AddScoped<IAdminPanelService, ExtraServiceStub>();
-builder.Services.AddScoped<IRuleService, ExtraServiceStub>();
-builder.Services.AddScoped<IPlacesService, ExtraServiceStub>();
+builder.Services.AddScoped<IReviewService, PlatformFeatureService>();
+builder.Services.AddScoped<ILoyaltyService, PlatformFeatureService>();
+builder.Services.AddScoped<IAdminPanelService, PlatformFeatureService>();
+builder.Services.AddScoped<IRuleService, PlatformFeatureService>();
+builder.Services.AddScoped<IPlacesService, PlatformFeatureService>();
 
 builder.Services.AddScoped<IKeeperService, KeeperService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
-builder.Services.AddScoped<IModerationService, ModerationService>();
-builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
-builder.Services.AddScoped<ISystemService, SystemService>();
-builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IShopService, ShopService>();
 builder.Services.AddScoped<ITagService, TagService>();
+builder.Services.AddScoped<IModerationService, ModerationService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<ISettingsService, SettingsService>();
+builder.Services.AddScoped<ISystemService, SystemService>();
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddScoped<IFirestoreService, NoOpFirestoreService>();
+}
+else
+{
+    builder.Services.AddScoped<IFirestoreService, FirestoreService>();
+}
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IAdminOfferService, AdminOfferService>();
+builder.Services.AddScoped<IAdminReviewService, AdminReviewService>();
+builder.Services.AddScoped<IAdminJourneyService, AdminJourneyService>();
 
 
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
@@ -185,8 +203,6 @@ builder.Services.AddScoped<IKeeperProfileService, KeeperProfileService>();
 builder.Services.AddScoped<IKeeperOfferService, KeeperOfferService>();
 builder.Services.AddScoped<IKeeperDashboardService, KeeperDashboardService>();
 
-builder.Services.AddSingleton<IFirestoreService, NoOpFirestoreService>();
-
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -195,9 +211,6 @@ using (var scope = app.Services.CreateScope())
     try
     {
         db.Database.Migrate();
-        // Seed data for testing
-        await DataSeeder.SeedAsync(db);
-        await JourneySeeder.SeedShopsWithTagsAsync(db);
     }
     catch (Exception ex)
     {

@@ -1,10 +1,12 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace NaviDeals.AdminAPI.Models.Entities;
 
 public class Category
 {
     public Guid CategoryId { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = string.Empty;
-    public string? Icon { get; set; }
+    public string? IconData { get; set; }
     public string? Color { get; set; }
     public string? Description { get; set; }
     public Guid? ParentCategoryId { get; set; }
@@ -15,4 +17,11 @@ public class Category
 
     public Category? ParentCategory { get; set; }
     public ICollection<Category> SubCategories { get; set; } = new List<Category>();
+
+    [NotMapped]
+    public string? Icon
+    {
+        get => IconData;
+        set => IconData = value;
+    }
 }

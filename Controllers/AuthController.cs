@@ -15,30 +15,23 @@ public class AuthController : ControllerBase
 
     public AuthController(IAuthService authService) => _authService = authService;
 
-    [HttpPost("login")]
-    [AllowAnonymous]
-    public async Task<IActionResult> Login([FromBody] LoginRequestDto dto)
-        => Ok(ApiResponse<LoginResponseDto>.Ok(await _authService.LoginAsync(dto)));
 
-    [HttpPost("bootstrap-admin")]
-    [AllowAnonymous]
-    public async Task<IActionResult> BootstrapAdmin([FromBody] CreateAdminRequestDto dto)
-        => Created("", ApiResponse<object>.Ok(await _authService.BootstrapAdminAsync(dto)));
+    // BootstrapAdmin removed for security. Initial admins should be created via SQL or secure management tools.
 
     [HttpPost("register-user")]
     [AllowAnonymous]
     public async Task<IActionResult> RegisterUser([FromBody] UserRegisterRequestDto dto)
-        => Ok(ApiResponse<UserLoginResponseDto>.Ok(await _authService.RegisterUserAsync(dto)));
+        => Ok(ApiResponse<UserLoginResponseDto>.Ok(await _authService.RegisterUserAsync(dto, Request.HttpContext.Connection.RemoteIpAddress?.ToString())));
 
     [HttpPost("register-keeper")]
     [AllowAnonymous]
     public async Task<IActionResult> RegisterKeeper([FromBody] KeeperRegisterRequestDto dto)
-        => Ok(ApiResponse<UserLoginResponseDto>.Ok(await _authService.RegisterKeeperAsync(dto)));
+        => Ok(ApiResponse<UserLoginResponseDto>.Ok(await _authService.RegisterKeeperAsync(dto, Request.HttpContext.Connection.RemoteIpAddress?.ToString())));
 
     [HttpPost("user-login")]
     [AllowAnonymous]
     public async Task<IActionResult> UserLogin([FromBody] UserLoginRequestDto dto)
-        => Ok(ApiResponse<UserLoginResponseDto>.Ok(await _authService.UserLoginAsync(dto)));
+        => Ok(ApiResponse<UserLoginResponseDto>.Ok(await _authService.UserLoginAsync(dto, Request.HttpContext.Connection.RemoteIpAddress?.ToString())));
 
     [HttpPost("refresh-token")]
     [AllowAnonymous]
@@ -61,25 +54,6 @@ public class AuthController : ControllerBase
         return Ok(ApiResponse<object?>.Ok(null, "OTP sent successfully"));
     }
 
-    [HttpPost("google")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GoogleLogin([FromBody] ExternalLoginRequestDto dto)
-        => Ok(ApiResponse<LoginResponseDto>.Ok(await _authService.ExternalLoginAsync("Google", dto.Token)));
-
-    [HttpPost("apple")]
-    [AllowAnonymous]
-    public async Task<IActionResult> AppleLogin([FromBody] ExternalLoginRequestDto dto)
-        => Ok(ApiResponse<LoginResponseDto>.Ok(await _authService.ExternalLoginAsync("Apple", dto.Token)));
-
-    [HttpPost("facebook")]
-    [AllowAnonymous]
-    public async Task<IActionResult> FacebookLogin([FromBody] ExternalLoginRequestDto dto)
-        => Ok(ApiResponse<LoginResponseDto>.Ok(await _authService.ExternalLoginAsync("Facebook", dto.Token)));
-
-    [HttpPost("firebase")]
-    [AllowAnonymous]
-    public async Task<IActionResult> FirebaseLogin([FromBody] ExternalLoginRequestDto dto)
-        => Ok(ApiResponse<LoginResponseDto>.Ok(await _authService.ExternalLoginAsync("Firebase", dto.Token, dto.FullName)));
 
     [HttpPost("forgot-password")]
     [AllowAnonymous]
@@ -107,24 +81,5 @@ public class AuthController : ControllerBase
         return Ok(ApiResponse<object?>.Ok(null, "Password reset successfully"));
     }
 
-    [HttpPost("change-password")]
-    [Authorize]
-    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequestDto dto)
-    {
-        await _authService.ChangePasswordAsync(User, dto);
-        return NoContent();
-    }
 
-    [HttpGet("me")]
-    [Authorize]
-    public async Task<IActionResult> GetMe()
-        => Ok(ApiResponse<AdminProfileDto>.Ok(await _authService.GetCurrentUserAsync(User)));
-
-    [HttpPut("profile")]
-    [Authorize]
-    public async Task<IActionResult> UpdateProfile([FromBody] UpdateAdminProfileDto dto)
-    {
-        await _authService.UpdateProfileAsync(User, dto);
-        return Ok(ApiResponse<object?>.Ok(null, "Profile updated successfully"));
-    }
 }

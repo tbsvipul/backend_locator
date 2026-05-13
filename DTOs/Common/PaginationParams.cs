@@ -8,6 +8,13 @@ public class PaginationParams
     private int _pageSize = 10;
 
     [Range(1, int.MaxValue)]
+    public int Page
+    {
+        get => PageNumber;
+        set => PageNumber = value;
+    }
+
+    [Range(1, int.MaxValue)]
     public int PageNumber { get; set; } = 1;
 
     [Range(1, MaxPageSize)]

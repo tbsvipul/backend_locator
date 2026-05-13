@@ -28,8 +28,11 @@ public class AuditService : IAuditService
             Timestamp = DateTime.UtcNow
         };
 
-        _db.AuditLogs.Add(auditLog);
-        await _db.SaveChangesAsync();
+        if (adminId != Guid.Empty)
+        {
+            _db.AuditLogs.Add(auditLog);
+            await _db.SaveChangesAsync();
+        }
 
         _logger.LogDebug("Audit: {Action} on {Entity}/{Id} by {AdminId}", action, targetEntity, targetId, adminId);
     }

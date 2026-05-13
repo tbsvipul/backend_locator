@@ -18,19 +18,19 @@ public class ModerationController : ControllerBase
 
     [HttpGet("queue")]
     [RequirePermission(Permissions.ModerationView)]
-    public async Task<IActionResult> GetQueue([FromQuery] object query)
-        => Ok(await _moderationService.GetQueueAsync(query));
+    public async Task<IActionResult> GetQueue([FromQuery] ModerationQueueQueryDto query)
+        => Ok(ApiResponse<PagedResponse<ModerationQueueItemDto>>.Ok(await _moderationService.GetQueueAsync(query, HttpContext.RequestAborted)));
 
     [HttpGet("{itemId:guid}")]
     [RequirePermission(Permissions.ModerationView)]
     public async Task<IActionResult> GetDetail(Guid itemId)
-        => Ok(ApiResponse<object>.Ok(await _moderationService.GetItemDetailAsync(itemId)));
+        => Ok(ApiResponse<ModerationQueueItemDto>.Ok(await _moderationService.GetItemDetailAsync(itemId, HttpContext.RequestAborted)));
 
     [HttpPost("{itemId:guid}/approve")]
     [RequirePermission(Permissions.ModerationApprove)]
     public async Task<IActionResult> Approve(Guid itemId, [FromBody] ApproveDto dto)
     {
-        await _moderationService.ApproveAsync(itemId, dto);
+        await _moderationService.ApproveAsync(itemId, dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
@@ -38,7 +38,7 @@ public class ModerationController : ControllerBase
     [RequirePermission(Permissions.ModerationReject)]
     public async Task<IActionResult> Reject(Guid itemId, [FromBody] RejectDto dto)
     {
-        await _moderationService.RejectAsync(itemId, dto);
+        await _moderationService.RejectAsync(itemId, dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
@@ -46,7 +46,7 @@ public class ModerationController : ControllerBase
     [RequirePermission(Permissions.ModerationEdit)]
     public async Task<IActionResult> Edit(Guid itemId, [FromBody] EditDto dto)
     {
-        await _moderationService.EditContentAsync(itemId, dto);
+        await _moderationService.EditContentAsync(itemId, dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
@@ -54,7 +54,7 @@ public class ModerationController : ControllerBase
     [RequirePermission(Permissions.ModerationApprove)]
     public async Task<IActionResult> Escalate(Guid itemId, [FromBody] EscalateDto dto)
     {
-        await _moderationService.EscalateAsync(itemId, dto);
+        await _moderationService.EscalateAsync(itemId, dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
@@ -62,20 +62,20 @@ public class ModerationController : ControllerBase
     [RequirePermission(Permissions.ModerationEdit)]
     public async Task<IActionResult> Hide(Guid itemId)
     {
-        await _moderationService.HideAsync(itemId);
+        await _moderationService.HideAsync(itemId, HttpContext.RequestAborted);
         return NoContent();
     }
 
     [HttpGet("reports")]
     [RequirePermission(Permissions.ModerationView)]
     public async Task<IActionResult> GetReports([FromQuery] object query)
-        => Ok(await _moderationService.GetReportsAsync(query));
+        => Ok(ApiResponse<object>.Ok(await _moderationService.GetReportsAsync(query, HttpContext.RequestAborted)));
 
     [HttpPost("reports/{reportId:guid}/dismiss")]
     [RequirePermission(Permissions.ModerationApprove)]
     public async Task<IActionResult> DismissReport(Guid reportId, [FromBody] DismissReportDto dto)
     {
-        await _moderationService.DismissReportAsync(reportId, dto);
+        await _moderationService.DismissReportAsync(reportId, dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
@@ -83,12 +83,12 @@ public class ModerationController : ControllerBase
     [RequirePermission(Permissions.ModerationApprove)]
     public async Task<IActionResult> ActionOnReport(Guid reportId, [FromBody] ActionOnReportDto dto)
     {
-        await _moderationService.TakeActionOnReportAsync(reportId, dto);
+        await _moderationService.TakeActionOnReportAsync(reportId, dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
     [HttpGet("stats")]
     [RequirePermission(Permissions.ModerationView)]
     public async Task<IActionResult> GetStats()
-        => Ok(ApiResponse<object>.Ok(await _moderationService.GetStatsAsync()));
+        => Ok(ApiResponse<object>.Ok(await _moderationService.GetStatsAsync(HttpContext.RequestAborted)));
 }

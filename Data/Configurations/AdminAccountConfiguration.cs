@@ -20,10 +20,13 @@ public class AdminAccountConfiguration : IEntityTypeConfiguration<AdminAccount>
         builder.Property(a => a.IsActive).HasColumnName("is_active").HasDefaultValue(true);
         builder.Property(a => a.Is2FAEnabled).HasColumnName("is_2fa_enabled").HasDefaultValue(false);
         builder.Property(a => a.TotpSecret).HasColumnName("totp_secret").HasMaxLength(256);
+        builder.Property(a => a.Permissions).HasColumnName("Permissions").HasColumnType("text[]");
         builder.Property(a => a.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("NOW()");
         builder.Property(a => a.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("NOW()");
         builder.Property(a => a.LastLoginAt).HasColumnName("last_login_at");
         builder.Property(a => a.LastLoginIp).HasColumnName("last_login_ip").HasMaxLength(50);
+        builder.Property(a => a.FailedLoginAttempts).HasColumnName("FailedLoginAttempts").HasDefaultValue(0);
+        builder.Property(a => a.LockoutEnd).HasColumnName("LockoutEnd");
 
         builder.HasIndex(a => a.Email).IsUnique();
     }

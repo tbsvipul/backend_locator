@@ -20,49 +20,49 @@ public class SettingsController : ControllerBase
     [HttpGet("settings")]
     [RequirePermission(Permissions.SystemView)]
     public async Task<IActionResult> GetSettings() =>
-        Ok(ApiResponse<object>.Ok(await _settingsService.GetSettingsAsync()));
+        Ok(ApiResponse<object>.Ok(await _settingsService.GetSettingsAsync(HttpContext.RequestAborted)));
 
     [HttpPut("settings")]
     [RequirePermission(Permissions.SettingsEdit)]
     public async Task<IActionResult> UpdateSettings([FromBody] UpdateSettingsDto dto)
     {
-        await _settingsService.UpdateSettingsAsync(dto);
+        await _settingsService.UpdateSettingsAsync(dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
     [HttpGet("settings/security")]
     [RequirePermission(Permissions.SystemView)]
     public async Task<IActionResult> GetSecurity() =>
-        Ok(ApiResponse<object>.Ok(await _settingsService.GetSecuritySettingsAsync()));
+        Ok(ApiResponse<object>.Ok(await _settingsService.GetSecuritySettingsAsync(HttpContext.RequestAborted)));
 
     [HttpPut("settings/security")]
     [RequirePermission(Permissions.SettingsEdit)]
     public async Task<IActionResult> UpdateSecurity([FromBody] UpdateSecurityDto dto)
     {
-        await _settingsService.UpdateSecuritySettingsAsync(dto);
+        await _settingsService.UpdateSecuritySettingsAsync(dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
     [HttpGet("admins")]
     [RequirePermission(Permissions.AdminsManage)]
-    public async Task<IActionResult> GetAdmins([FromQuery] object query) =>
-        Ok(await _settingsService.GetAdminsAsync(query));
+    public async Task<IActionResult> GetAdmins([FromQuery] AdminListQueryDto query) =>
+        Ok(ApiResponse<PagedResponse<AdminListItemDto>>.Ok(await _settingsService.GetAdminsAsync(query, HttpContext.RequestAborted)));
 
     [HttpPost("admins")]
     [RequirePermission(Permissions.AdminsManage)]
     public async Task<IActionResult> CreateAdmin([FromBody] CreateAdminRequestDto dto) =>
-        Created("", ApiResponse<object>.Ok(await _settingsService.CreateAdminAsync(dto)));
+        Created("", ApiResponse<AdminDetailDto>.Ok(await _settingsService.CreateAdminAsync(dto, HttpContext.RequestAborted)));
 
     [HttpGet("admins/{adminId:guid}")]
     [RequirePermission(Permissions.AdminsManage)]
     public async Task<IActionResult> GetAdmin(Guid adminId) =>
-        Ok(ApiResponse<object>.Ok(await _settingsService.GetAdminAsync(adminId)));
+        Ok(ApiResponse<AdminDetailDto>.Ok(await _settingsService.GetAdminAsync(adminId, HttpContext.RequestAborted)));
 
     [HttpPut("admins/{adminId:guid}")]
     [RequirePermission(Permissions.AdminsManage)]
     public async Task<IActionResult> UpdateAdmin(Guid adminId, [FromBody] UpdateAdminRequestDto dto)
     {
-        await _settingsService.UpdateAdminAsync(adminId, dto);
+        await _settingsService.UpdateAdminAsync(adminId, dto, HttpContext.RequestAborted);
         return NoContent();
     }
 
@@ -70,7 +70,7 @@ public class SettingsController : ControllerBase
     [RequirePermission(Permissions.AdminsManage)]
     public async Task<IActionResult> DeleteAdmin(Guid adminId)
     {
-        await _settingsService.DeleteAdminAsync(adminId);
+        await _settingsService.DeleteAdminAsync(adminId, HttpContext.RequestAborted);
         return NoContent();
     }
 
@@ -78,7 +78,7 @@ public class SettingsController : ControllerBase
     [RequirePermission(Permissions.AdminsManage)]
     public async Task<IActionResult> ResetAdminPassword(Guid adminId)
     {
-        await _settingsService.ResetAdminPasswordAsync(adminId);
+        await _settingsService.ResetAdminPasswordAsync(adminId, HttpContext.RequestAborted);
         return Ok(ApiResponse<object?>.Ok(null, "Password reset email sent"));
     }
 
@@ -86,7 +86,7 @@ public class SettingsController : ControllerBase
     [RequirePermission(Permissions.AdminsManage)]
     public async Task<IActionResult> TerminateAdminSessions(Guid adminId)
     {
-        await _settingsService.TerminateAdminSessionsAsync(adminId);
+        await _settingsService.TerminateAdminSessionsAsync(adminId, HttpContext.RequestAborted);
         return NoContent();
     }
 }
